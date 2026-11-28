@@ -37,7 +37,19 @@ function EntryList({
     <ol className="mt-6 max-w-3xl list-decimal space-y-6 pl-6 marker:font-mono marker:text-sm marker:text-muted">
       {entries.map((e, i) => (
         <li key={i} className="pl-2">
-          {/* …the two <p> exactly as today… */}
+          <p>
+            <Fill>{e.authors}</Fill>{" "}
+            {e.href ? (
+              <a href={e.href} className="text-stamp">
+                <Fill>{e.title}</Fill>
+              </a>
+            ) : (
+              <Fill>{e.title}</Fill>
+            )}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            <Fill>{e.source}</Fill>
+          </p>
           {e.annotation && (
             <p className="mt-2 text-sm">
               <Fill>{e.annotation}</Fill>
