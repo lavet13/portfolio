@@ -134,6 +134,9 @@
     max-width: 68ch; /* ch is the width of the “0” glyph, so about 68 characters per line, the readable measure. */
     hyphens: auto; /* lets the browser hyphenate Russian, which works because <html lang="ru"> */
   }
+  .prose-ru figure img {
+    cursor: zoom-in; /* a click opens it full screen (ImageViewer) */
+  }
   .prose-ru h2 {
     @apply mt-14 mb-4 text-xl font-semibold tracking-tight;
   }

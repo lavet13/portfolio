@@ -3,6 +3,7 @@ import { Fill } from "../../components/fill";
 import { headFor, pages, person } from "../../content/site";
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
+import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
 
 export const Route = createFileRoute("/diss/")({
   head: () => headFor("/diss/"),
@@ -95,6 +96,7 @@ const contents: Entry[] = referat
 function AbstractPage() {
   const navigate = useNavigate();
   const active = useActiveHeading(contents);
+  const [viewed, setViewed] = useState<ViewedImage | null>(null);
 
   /**
    * Every link to a section of this page (the contents list, the headings) is a plain <a>.
@@ -104,6 +106,11 @@ function AbstractPage() {
   function handleClick(e: MouseEvent<HTMLDivElement>) {
     const plainClick =
       e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+    if (e.target instanceof HTMLImageElement && e.target.closest("figure")) {
+      console.log("clicked");
+      setViewed({ src: e.target.currentSrc, alt: e.target.alt });
+      return;
+    }
     const link = e.target instanceof Element ? e.target.closest("a") : null;
     if (!plainClick || !link) return;
     const url = new URL(link.href); // .href: the full URL, already resolved against <base>
@@ -146,6 +153,7 @@ function AbstractPage() {
         <div className="xl:col-start-1 xl:row-start-1">
           {referat ? <Referat html={referat} /> : <Placeholder />}
         </div>
+        <ImageViewer image={viewed} onClose={() => setViewed(null)} />
       </div>
     </article>
   );
