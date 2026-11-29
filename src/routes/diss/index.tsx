@@ -320,7 +320,8 @@ function SectionBar({
       {/* renders a <button> with aria-expanded, aria-controls and data-state="open|closed" */}
       <Disclosure.Trigger className="group flex w-full items-center gap-3 py-3 text-left text-sm">
         <span className="shrink-0 text-muted">Содержание</span>
-        <span className="truncate text-ink">{current?.title}</span>
+        {/* key: a new section id makes React insert a new span, and insertion replays the CSS animation */}
+        <span key={current?.id} className="animate-title-in truncate text-ink">{current?.title}</span>
         {/* group-data-[state=open]: → rotate when the `group` ancestor (the button) has data-state="open" */}
         <svg
           width="14"
