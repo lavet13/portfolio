@@ -95,6 +95,33 @@
       transform: translateX(-8px);
     }
   }
+  /* opening and closing panels (Disclosure, ImageViewer), driven by data-state="open|closed" */
+  --animate-surface-in: surface-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-surface-out: surface-out 120ms ease-in both;
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-fade-out: fade-out 120ms ease-in both;
+  @keyframes surface-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes surface-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

@@ -6,6 +6,7 @@ import {
 } from "radix-ui/internal";
 import { Slot } from "radix-ui/slot";
 import { useId, useState, type ComponentProps, type FC } from "react";
+import { Presence } from "radix-ui/internal";
 
 type DisclosureContextValue = {
   open: boolean;
@@ -87,20 +88,21 @@ const DisclosureContent: FC<DisclosureContentProps> = (props) => {
   );
   const { onInteractOutside, ...contentProps } = props;
 
-  if (!open) return null;
-
   return (
-    <DismissableLayer.Root
-      data-state={open ? "open" : "closed"}
-      id={contentId}
-      onInteractOutside={composeEventHandlers(onInteractOutside, (event) => {
-        // the trigger toggles on its own click; don't also dismiss on its pointerdown
-        if (event.target instanceof Node && trigger?.contains(event.target))
-          event.preventDefault();
-      })}
-      onDismiss={() => onOpenChange(false)}
-      {...contentProps}
-    />
+    // Presence keeps the content mounted until its closing animation has ended
+    <Presence.Root present={open}>
+      <DismissableLayer.Root
+        data-state={open ? "open" : "closed"}
+        id={contentId}
+        onInteractOutside={composeEventHandlers(onInteractOutside, (event) => {
+          // the trigger toggles on its own click; don't also dismiss on its pointerdown
+          if (event.target instanceof Node && trigger?.contains(event.target))
+            event.preventDefault();
+        })}
+        onDismiss={() => onOpenChange(false)}
+        {...contentProps}
+      />
+    </Presence.Root>
   );
 };
 DisclosureContent.displayName = DISCLOSURE_CONTENT_NAME;
