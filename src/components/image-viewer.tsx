@@ -10,11 +10,11 @@ export function ImageViewer({ image, onClose }: { image: ViewedImage | null; onC
   return (
     <Dialog.Root open={image !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/90" />
+        <Dialog.Overlay className="data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-50 bg-ink/90" />
         <Dialog.Content
           aria-describedby={undefined}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 p-3"
+          className="data-[state=open]:animate-surface-in data-[state=closed]:animate-surface-out fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 p-3"
         >
           <Dialog.Title className="sr-only">{image?.alt}</Dialog.Title>
           {image && (
