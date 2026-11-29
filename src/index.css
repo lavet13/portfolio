@@ -122,6 +122,14 @@
       opacity: 0;
     }
   }
+
+  --animate-title-in: title-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes title-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5em; /* comes up from half a line below */
+    }
+  }
 }
 
 @layer base {
