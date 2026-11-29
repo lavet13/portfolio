@@ -4,6 +4,7 @@ import { headFor, pages, person } from "../../content/site";
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
+import { cn } from "../../lib/utils";
 
 export const Route = createFileRoute("/diss/")({
   head: () => headFor("/diss/"),
@@ -311,6 +312,19 @@ function SectionBar({
 }) {
   const [open, setOpen] = useState(false);
   const current = entries.find((e) => e.id === active); // undefined above the first heading
+
+  // which way the reader moved: compare this section's place in the list with the last one's
+  const index = entries.findIndex((e) => e.id === active); // -1 above the first heading
+  const [prevIndex, setPrevIndex] = useState(index);
+  const [direction, setDirection] = useState<"down" | "up">("down");
+
+  // React doesn't commit this render to the DOM: it discards the JSX it was building
+  // and immediately runs the component again with the new state.
+  if (prevIndex !== index) {
+    setPrevIndex(index);
+    setDirection(index > prevIndex ? "down" : "up");
+  }
+
   return (
     <Disclosure.Root
       open={open}
@@ -321,7 +335,17 @@ function SectionBar({
       <Disclosure.Trigger className="group flex w-full items-center gap-3 py-3 text-left text-sm">
         <span className="shrink-0 text-muted">Содержание</span>
         {/* key: a new section id makes React insert a new span, and insertion replays the CSS animation */}
-        <span key={current?.id} className="animate-title-in truncate text-ink">{current?.title}</span>
+        <span
+          key={current?.id}
+          className={cn(
+            "truncate text-ink",
+            direction === "down"
+              ? "animate-title-in"
+              : "animate-title-in-from-above",
+          )}
+        >
+          {current?.title}
+        </span>
         {/* group-data-[state=open]: → rotate when the `group` ancestor (the button) has data-state="open" */}
         <svg
           width="14"
