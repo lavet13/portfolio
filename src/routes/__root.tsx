@@ -4,6 +4,7 @@ import { RequestLine } from "../components/request-line";
 import { ThemeToggle } from "../components/theme-toggle";
 import { headFor, person } from "../content/site";
 import { GoUp } from "../components/go-up";
+import { PersonHeader } from "../components/person-header";
 
 export const Route = createRootRoute({
   head: () => headFor("/"),
@@ -29,7 +30,10 @@ function RootComponent() {
           <ThemeToggle />
         </header>
 
-        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[13rem_1fr] md:pt-16">
+        {/* the portal wants the author's facts at the top of every page, not only the home page */}
+        <PersonHeader />
+
+        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[13rem_1fr] md:pt-12">
           <aside className="min-w-0 md:sticky md:top-10 md:self-start">
             <EndpointNav />
           </aside>
