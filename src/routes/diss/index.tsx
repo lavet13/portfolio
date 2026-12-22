@@ -297,6 +297,9 @@ function Contents({
 }) {
   const list = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState<{ top: number; height: number }>();
+  // false until the bar has been placed once: a list that has just mounted (the phone dropdown
+  // opening) shows the bar at the active link at once, instead of sliding it down from the top
+  const [placed, setPlaced] = useState(false);
 
   // measure the active link after render, before paint: the bar moves in the same frame
   useLayoutEffect(() => {
@@ -310,6 +313,13 @@ function Contents({
     );
   }, [active]);
 
+  // the frame after the first placement: from then on, moves between links are animated
+  useEffect(() => {
+    if (!bar || placed) return;
+    const frame = requestAnimationFrame(() => setPlaced(true));
+    return () => cancelAnimationFrame(frame);
+  }, [bar, placed]);
+
   return (
     <nav aria-label="Содержание" className={className}>
       <p className="mb-3 hidden text-sm font-semibold xl:block">Содержание</p>
@@ -317,7 +327,11 @@ function Contents({
       <div ref={list} className="relative">
         <span
           aria-hidden="true"
-          className="absolute left-0 w-0.5 bg-stamp transition-[translate,height,opacity] duration-300 ease-out"
+          className={cn(
+            "absolute left-0 w-0.5 bg-stamp",
+            placed &&
+              "transition-[translate,height,opacity] duration-300 ease-out",
+          )}
           style={{
             translate: `0 ${bar?.top ?? 0}px`,
             height: bar?.height ?? 0,
