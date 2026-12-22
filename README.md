@@ -1,75 +1,90 @@
-# React + TypeScript + Vite
+# Сайт магистра ДонНТУ
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Сайт для портала магистров ДонНТУ (masters.donntu.ru): резюме, биография, реферат
+магистерской работы, научные труды и индивидуальный раздел.
 
-Currently, two official plugins are available:
+Сайт написан на React и TypeScript, но при сборке каждая страница превращается в
+готовый HTML-файл. Поэтому он работает на любом веб-сервере, как обычный сайт на HTML,
+а в браузере переходы между страницами происходят без перезагрузки.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Демо-версия: https://lavet13.github.io/portfolio/
 
-## React Compiler
+## Ветки
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Ветка      | Что в ней                                                                     |
+| ---------- | ----------------------------------------------------------------------------- |
+| `template` | Шаблон без личных данных: вместо текстов стоят заглушки `[[…]]`.              |
+| `main`     | Шаблон + мои данные. Каждый push в `main` публикует сайт на GitHub Pages.     |
 
-## Expanding the ESLint configuration
+Новые возможности делаются в `template` и вливаются в `main`. Чтобы сделать свой сайт
+по шаблону, заполните файлы в `src/content/` и замените `src/content/referat.docx`
+своим рефератом.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Технологии
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **TypeScript + React 19** — страницы и общие части (шапка, навигация) как компоненты.
+- **Vite** — сервер разработки и сборка.
+- **TanStack Router** — маршруты из файлов в `src/routes/`, типизированные ссылки,
+  восстановление прокрутки, анимация переходов (View Transitions API).
+- **Tailwind CSS 4** — стили; в итоговый CSS попадают только использованные классы.
+- **Radix UI** — доступные элементы интерфейса (просмотр изображений, выпадающее
+  содержание): фокус, клавиатура, aria-атрибуты.
+- **mammoth + sharp** — реферат из `.docx` в HTML, изображения в WebP.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Запуск
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Нужен Node.js 22.18 или новее (скрипты сборки на TypeScript запускаются напрямую).
+Yarn 4 лежит в репозитории (`.yarn/releases`), подойдёт любая команда `yarn`.
 
+```sh
+yarn install   # зависимости, точные версии из yarn.lock
+yarn dev       # сервер разработки: http://localhost:5173, изменения видны сразу
+yarn build     # сборка в dist/
+yarn preview   # посмотреть собранный сайт
+yarn lint      # ESLint
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Как работает сборка
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+`yarn build` выполняет по порядку:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. `yarn diss` — `scripts/docx-to-html.ts`: `src/content/referat.docx` → HTML.
+   Заголовки получают якоря для содержания, рисунки сжимаются в WebP (`public/diss/`)
+   и получают ширину и высоту, чтобы страница не сдвигалась при загрузке.
+2. `yarn photo` — `scripts/photo.ts`: фото из `src/content/` → `public/`.
+3. `vite build` — клиентская сборка: TypeScript → JavaScript, минификация, CSS от
+   Tailwind, хеш содержимого в именах файлов (`dist/assets/`).
+4. `vite build --ssr src/entry-server.tsx` — то же приложение, собранное для Node.js.
+5. `node scripts/prerender.mjs` — для каждого маршрута рисует страницу в HTML и пишет
+   `dist/<путь>/index.html`. Ссылки относительные (`<base href>`), поэтому сайт работает
+   в любой папке сервера. Если задана переменная `SITE_URL`, добавляются канонические
+   ссылки, `sitemap.xml` и `robots.txt`.
+6. `tsc -b` — проверка типов; при ошибке сборка не проходит.
 
+Результат — папка `dist/`: готовые HTML-страницы, один JS- и один CSS-файл, шрифты,
+изображения. Её можно положить на любой статический хостинг.
+
+## Публикация (GitHub Actions)
+
+- `.github/workflows/deploy.yml` — при каждом push в `main` собирает сайт на чистой
+  машине GitHub и публикует `dist/` на GitHub Pages. Адрес для `sitemap.xml` берётся из
+  переменной репозитория `SITE_URL` (Settings → Secrets and variables → Actions →
+  Variables).
+- `.github/workflows/build.yml` — запускается вручную (Actions → «Build for another
+  host» → Run workflow): спрашивает адрес, по которому будет лежать сайт, собирает его и
+  прикладывает `dist/` архивом к запуску. Ничего не публикует; архив загружается на
+  портал магистров.
+
+## Структура
+
+```
+src/
+  routes/       страницы: index.tsx (резюме), bio/, diss/ (реферат), library/, links/, ind/
+  components/   общие компоненты: шапка, навигация, тема, просмотр изображений
+  content/      все тексты и данные сайта (site.ts, resume.ts, …) и referat.docx
+  router.ts     настройки маршрутизатора (общие для браузера и пререндера)
+  main.tsx      точка входа в браузере
+  entry-server.tsx  точка входа для пререндера
+scripts/        docx-to-html.ts, photo.ts, prerender.mjs
+public/         файлы, которые копируются в dist/ как есть
 ```
