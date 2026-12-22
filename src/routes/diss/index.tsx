@@ -1,17 +1,7 @@
-import {
-  createFileRoute,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
 import { headFor, pages, person } from "../../content/site";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
 import { cn } from "../../lib/utils";
@@ -108,7 +98,6 @@ function AbstractPage() {
   const navigate = useNavigate();
   const active = useActiveHeading(contents);
   const [viewed, setViewed] = useState<ViewedImage | null>(null);
-  useBackToHeading();
 
   /**
    * Every link to a section of this page (the contents list, the headings) is a plain <a>.
@@ -247,40 +236,6 @@ function useActiveHeading(entries: Entry[]): string | undefined {
   }, [entries]);
 
   return active;
-}
-
-/**
- * Back/Forward between two entries of this page that differ only in the #hash: go to that
- * heading (or the top when there is no hash), not to wherever the reader was when they left
- * that entry. Moving between pages keeps the router's own scroll restoration.
- */
-function useBackToHeading() {
-  const router = useRouter();
-
-  useEffect(() => {
-    let popped = false;
-    const stopHistory = router.history.subscribe(({ action }) => {
-      popped =
-        action.type === "BACK" ||
-        action.type === "GO" ||
-        action.type === "FORWARD";
-    });
-    const stopRendered = router.subscribe(
-      "onRendered",
-      ({ pathChanged, toLocation, hashChanged }) => {
-        if (!popped || pathChanged || !hashChanged) return;
-        const heading = toLocation.hash
-          ? document.getElementById(toLocation.hash)
-          : null;
-        if (heading) heading.scrollIntoView({ block: "start" });
-        else scrollTo({ top: 0 });
-      },
-    );
-    return () => {
-      stopHistory();
-      stopRendered();
-    };
-  }, [router]);
 }
 
 /**
