@@ -15,20 +15,21 @@ export function PersonHeader() {
   return (
     <div className="mx-auto flex max-w-6xl gap-5 border-b border-rule px-5 pt-2 pb-6 text-sm sm:gap-6">
       {photo ? (
-        // three sizes from scripts/photo.ts; the browser picks the smallest one that is still
-        // sharp: 90×120 on ordinary screens, 180×240 on 2x, 360×480 on 3x and zoomed in.
+        // shown at 96×128 on phones, 120×160 from sm, 150×200 from lg; the three files from
+        // scripts/photo.ts let the browser pick the smallest one that is still sharp there
+        // (180×240 on an ordinary desktop screen, 360×480 on 2x and 3x screens)
         // alt="": the name right next to it already says who this is
         <img
           src="./photo_180x240.jpg"
           srcSet="./photo_90x120.jpg 90w, ./photo_180x240.jpg 180w, ./photo_360x480.jpg 360w"
-          sizes="(min-width: 640px) 90px, 72px"
+          sizes="(min-width: 1024px) 150px, (min-width: 640px) 120px, 96px"
           alt=""
-          width={90}
-          height={120}
-          className="h-24 w-18 shrink-0 rounded-lg object-cover ring-1 ring-rule sm:h-30 sm:w-[90px]"
+          width={150}
+          height={200}
+          className="h-32 w-24 shrink-0 rounded-lg object-cover ring-1 ring-rule sm:h-40 sm:w-30 lg:h-50 lg:w-[150px]"
         />
       ) : (
-        <div className="grid h-24 w-18 shrink-0 place-items-center rounded-lg text-xs ring-1 ring-rule sm:h-30 sm:w-[90px]">
+        <div className="grid h-32 w-24 shrink-0 place-items-center rounded-lg text-xs ring-1 ring-rule sm:h-40 sm:w-30 lg:h-50 lg:w-[150px]">
           <Fill>[[Фото]]</Fill>
         </div>
       )}
