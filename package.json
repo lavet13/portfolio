@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "yarn photo && vite",
     "diss": "node scripts/docx-to-html.ts src/content/referat.docx src/content/referat.html",
-    "build": "yarn diss && yarn photo && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && tsc -b",
+    "build": "yarn diss && yarn photo && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/measure.ts && tsc -b",
     "photo": "node scripts/photo.ts",
+    "measure": "node scripts/measure.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },
