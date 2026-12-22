@@ -69,18 +69,22 @@ for (const name of await readdir(IMAGES_DIR)) {
 }
 
 let figureCount = 0;
+/** Each figure's pixel size, by its src: the <img> gets width/height, so the browser reserves its space. */
+const figureSizes = new Map<string, { width: number; height: number }>();
 /** Each figure becomes a WebP file instead of base64 inside the HTML. */
 const convertImage = mammoth.images.imgElement(async (image) => {
   // figureCount numbers the files in document order: figure-1.webp, figure-2.webp, and so on.
   figureCount += 1;
   const name = `figure-${figureCount}.webp`;
-  await sharp(await image.readAsBuffer())
+  const { width, height } = await sharp(await image.readAsBuffer())
     // scales down to 1600 px wide at most;
     // withoutEnlargement means smaller images stay as they are.
     .resize({ width: 1600, withoutEnlargement: true }) // plenty for a text column on a sharp screen
     .webp({ quality: 80 })
     .toFile(`${IMAGES_DIR}/${name}`);
-  return { src: `./diss/${name}` };
+  const src = `./diss/${name}`;
+  figureSizes.set(src, { width, height });
+  return { src };
 });
 
 const { value: raw, messages } = await mammoth.convertToHtml(
@@ -161,8 +165,13 @@ const html = fromFirstHeading(withHeadingIds(raw))
   // the caption is also the alt text (the docx's own alt text is the diagram's Graphviz source)
   .replace(
     /<p><img [^>]*src="([^"]+)"[^>]*><\/p><p(?: class="caption")?>(Рисунок[^<]*)<\/p>/g,
-    (_match, src: string, caption: string) =>
-      `<figure><img src="${src}" alt="${caption}" loading="lazy" /><figcaption>${caption}</figcaption></figure>`,
+    (_match, src: string, caption: string) => {
+      // width/height: a lazy image is 0 px tall until it loads; with its size known, the browser
+      // reserves the space up front, so a jump to a heading below it doesn't land short
+      const size = figureSizes.get(src);
+      const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
+      return `<figure><img src="${src}"${dims} alt="${caption}" loading="lazy" /><figcaption>${caption}</figcaption></figure>`;
+    },
   )
   // the <ol> numbers the sources itself, so drop the typed "1. ", "2. "…
   .replace(/<li>\d+\.\s*/g, "<li>");
