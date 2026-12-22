@@ -16,12 +16,33 @@ export type Resume = {
 
 export const resume: Resume = {
   skills: [
-    { group: "[[Группа навыков]]", items: "[[навык, навык, навык]]" },
+    { group: "Языки", items: "TypeScript, JavaScript, SQL, HTML, CSS" },
+    {
+      group: "Серверная разработка",
+      items:
+        "Node.js, REST API, GraphQL (GraphQL Yoga, Pothos), Prisma, Zod, grammY",
+    },
+    {
+      group: "Клиентская разработка",
+      items: "React, TanStack Router, Tailwind CSS, Vite",
+    },
+    { group: "Базы данных", items: "MySQL" },
+    { group: "Инфраструктура", items: "Docker, nginx, Linux, Git" },
   ],
   languages: [
-    { name: "Русский", level: "[[уровень]]" },
-    { name: "Английский", level: "[[уровень]]" },
+    { name: "Русский", level: "родной" },
+    {
+      name: "Английский",
+      level: "B2 (Upper-Intermediate), свободно читаю техническую документацию",
+    },
   ],
-  careerPlans: "[[Кем хотите работать после магистратуры — одно-два предложения]]",
-  contacts: [{ label: "Эл. почта", value: "[[адрес]]" }],
+  careerPlans:
+    "Довести перенос информационной системы «Нашей Почты» на REST API до конца и развиваться как backend-разработчик: проектирование API, данные, надёжность сервисов.",
+  contacts: [
+    {
+      label: "Эл. почта",
+      value: "lavet13@mail.ru",
+      href: "mailto:lavet13@mail.ru",
+    },
+  ],
 };
