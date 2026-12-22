@@ -220,19 +220,20 @@ function useActiveHeading(entries: Entry[]): string | undefined {
     let frame = 0;
 
     function update() {
-      frame = 0;
-      const line = innerHeight / 4;
+      frame = 0; // "no frame pending": the next scroll may schedule a new one
+      const line = innerHeight / 4; // a line a quarter of the window down from the top
       const atBottom =
-        innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        innerHeight + scrollY >= // "no frame pending": the next scroll may schedule a new one
+        document.documentElement.scrollHeight - 2; // the whole document's height; -2 absorbs fractional pixels when zoomed
       // at the very bottom the last sections may never reach the line; count them as read
       const passed = atBottom
-        ? headings.filter((h) => h.getBoundingClientRect().top < innerHeight)
-        : headings.filter((h) => h.getBoundingClientRect().top <= line);
-      setActive(passed.at(-1)?.id);
+        ? headings.filter((h) => h.getBoundingClientRect().top < innerHeight) // at the bottom: everything visible counts
+        : headings.filter((h) => h.getBoundingClientRect().top <= line); // otherwise: headings at or above the line
+      setActive(passed.at(-1)?.id); // .at(-1) = last element; ?. gives undefined when nothing has passed yet
     }
     /** At most one update per frame, however many scroll events arrive. */
     function schedule() {
-      frame ||= requestAnimationFrame(update);
+      frame ||= requestAnimationFrame(update); // ||= assigns only if frame is falsy (0): same as if (!frame) frame = requestAnimationFrame(update);
     }
 
     update();
