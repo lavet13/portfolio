@@ -1,5 +1,6 @@
-import { readdir, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { PHOTO_DIR, findPhoto } from "./photo-source.ts";
 
 /**
  * Turns the photo into the three portrait JPEGs the masters portal asks for (оценочный лист:
@@ -10,8 +11,6 @@ import sharp from "sharp";
  *
  * Usage: node scripts/photo.ts
  */
-const SOURCE_DIR = "src/content";
-
 /** Each size with its limit in KB; the file names come from the size. */
 const SIZES = [
   { width: 360, height: 480, maxKB: 50 },
@@ -22,9 +21,7 @@ const SIZES = [
 const outputOf = ({ width, height }: { width: number; height: number }) =>
   `public/photo_${width}x${height}.jpg`;
 
-const source = (await readdir(SOURCE_DIR)).find((name) =>
-  /^photo\.(jpe?g|png|webp|avif)$/i.test(name),
-);
+const source = findPhoto();
 
 // public/photo.webp came from the earlier square version of this script: never served again
 await rm("public/photo.webp", { force: true });
@@ -32,14 +29,14 @@ await rm("public/photo.webp", { force: true });
 // The template branch has no photo: remove stale ones from an earlier build, and go on
 if (!source) {
   for (const size of SIZES) await rm(outputOf(size), { force: true });
-  console.log(`no ${SOURCE_DIR}/photo.* found: skipping the photo`);
+  console.log(`no ${PHOTO_DIR}/photo.* found: skipping the photo`);
   process.exit(0);
 }
 
 for (const size of SIZES) {
   // the crop is the same for every size: upright by EXIF (phone photos), 3:4, around the
   // most eye-catching region (usually the face)
-  const resized = await sharp(`${SOURCE_DIR}/${source}`)
+  const resized = await sharp(`${PHOTO_DIR}/${source}`)
     .rotate()
     .resize(size.width, size.height, { fit: "cover", position: "attention" })
     .toBuffer();

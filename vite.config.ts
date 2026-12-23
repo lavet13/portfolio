@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { findPhoto } from "./scripts/photo-source.ts";
 
 /**
  * Built pages get a <base href> from prerender.mjs, so relative URLs (./diss/figure-1.webp)
@@ -21,6 +22,13 @@ function devBase(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: "./",
+  // compile-time constants: Vite replaces every __HAS_PHOTO__ in the app's code with this
+  // value while it builds (and while the dev server serves). true when src/content/photo.*
+  // exists (main), false without one (template); read once when Vite starts, so restart
+  // `yarn dev` after adding or removing the photo. Its type: src/globals.d.ts
+  define: {
+    __HAS_PHOTO__: JSON.stringify(findPhoto() !== undefined),
+  },
   plugins: [
     devBase(),
     tanstackRouter({ target: "react", autoCodeSplitting: false }),
