@@ -1,6 +1,7 @@
 import { Dialog } from "radix-ui";
 
-export type ViewedImage = { src: string; alt: string };
+/** width/height: the file's own pixel size, so the viewer can scale it up to fit the screen */
+export type ViewedImage = { src: string; alt: string; width?: number; height?: number };
 
 /**
  * One image over the whole screen. Pinch-zoom and turning the phone work as usual: the image
@@ -23,7 +24,19 @@ export function ImageViewer({ image, onClose }: { image: ViewedImage | null; onC
               alt={image.alt}
               // dvh/vw, not %: a percentage max-height needs a parent with a fixed height
               className="max-h-[calc(100dvh-5rem)] max-w-full rounded-md object-contain"
-              style={{ background: "white" }} // diagrams are drawn on white, also in dark mode
+              style={{
+                background: "white", // diagrams are drawn on white, also in dark mode
+                ...(image.width && image.height
+                  ? {
+                      // as large as the screen allows, not just the file's own size: an 800 px
+                      // figure fills a wide screen too. aspect-ratio keeps its proportions;
+                      // the width is the smaller of "the screen's width" and "as wide as
+                      // the screen's height allows" (5rem: room for the hint and the margins)
+                      aspectRatio: `${image.width} / ${image.height}`,
+                      width: `min(100%, calc((100dvh - 5rem) * ${image.width / image.height}))`,
+                    }
+                  : {}),
+              }}
             />
           )}
           {/* portrait: only on a phone held upright, where a wide diagram stays small */}
