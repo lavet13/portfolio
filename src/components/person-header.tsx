@@ -1,6 +1,5 @@
 import { Fill } from "./fill";
 import { fullName, person } from "../content/site";
-import { photo } from "../content/photo";
 
 /** The faculty's and the department's own sites: the portal asks for both as links. */
 const facultyUrl = "https://fist.iknt.donntu.ru/";
@@ -14,7 +13,7 @@ const departmentUrl = "https://kek.fist.donntu.ru/";
 export function PersonHeader() {
   return (
     <div className="mx-auto flex max-w-6xl gap-5 border-b border-rule px-5 pt-2 pb-6 text-sm sm:gap-6">
-      {photo ? (
+      {__HAS_PHOTO__ ? (
         // shown at 96×128 on phones, 120×160 from sm, 150×200 from lg; the three files from
         // scripts/photo.ts let the browser pick the smallest one that is still sharp there
         // (180×240 on an ordinary desktop screen, 360×480 on 2x and 3x screens)
