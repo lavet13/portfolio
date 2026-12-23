@@ -7,8 +7,8 @@ const departmentUrl = "https://kek.fist.donntu.ru/";
 
 /**
  * Who this site belongs to, repeated at the top of every page as the masters portal asks:
- * photo, full name, faculty and department (links to their sites), specialty, the thesis
- * topic and the supervisor. The video stays on the home page only.
+ * photo, full name, faculty and department (links to their sites), направление (code and
+ * name), профиль, the thesis topic and the supervisor. The video stays on the home page only.
  */
 export function PersonHeader() {
   return (
@@ -47,7 +47,11 @@ export function PersonHeader() {
           </a>
         </p>
         <p className="text-muted">
-          Специальность: «<Fill>{person.specialty}</Fill>»
+          Направление: <Fill>{person.specialtyCode}</Fill> «
+          <Fill>{person.specialty}</Fill>»
+        </p>
+        <p className="text-muted">
+          Профиль: «<Fill>{person.profile}</Fill>»
         </p>
         <p className="text-muted">
           Тема выпускной квалификационной работы магистра: «
