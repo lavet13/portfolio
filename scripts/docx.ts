@@ -1,0 +1,230 @@
+import { mkdir, rm, writeFile, readdir } from "node:fs/promises";
+import { dirname } from "node:path";
+import mammoth from "mammoth";
+import sharp from "sharp";
+
+/**
+ * Converts a .docx into HTML for a page of the site: the реферат (scripts/docx-to-html.ts) and
+ * each work on /library/ (scripts/works.ts).
+ */
+export type ConvertOptions = {
+  input: string;
+  output: string;
+  /**
+   * The page's path from the site root, with the trailing slash: "diss/", "library/becs-2025/".
+   * Figures are written to public/<page> and linked as ./<page>figure-1.webp; heading links
+   * point at ./<page>#id. Every page's <base> is the site root, so these work from any page.
+   */
+  page: string;
+  /**
+   * Where the page's text starts: the first heading or paragraph whose whole text is this
+   * (case ignored), e.g. "ВВЕДЕНИЕ" or "Аннотация:". Everything before it (title page,
+   * оценочный лист, задание, contents) belongs to the printed document. Default: the first heading.
+   */
+  from?: string;
+  /** Figures are scaled down to this width at most, in px */
+  maxWidth?: number;
+  /** WebP quality of the figures, 1-100 */
+  quality?: number;
+};
+
+/**
+ * How the document's styles become HTML. Left of `=>`: a paragraph's Word style name;
+ * right: the HTML to produce. Without :fresh, mammoth merges consecutive paragraphs
+ * with the same mapping into one element, e.g. Two headings in a row would become a single <h2>
+ * :fresh forces a new element each time.
+ */
+const styleMap = [
+  // the page already has its own <h1> ("Реферат"), so every level shifts down one;
+  // HTML stops at <h6>, so Heading 5 and 6 share it
+  "p[style-name='Heading'] => h2:fresh",
+  "p[style-name='Heading 1'] => h2:fresh",
+  "p[style-name='Heading 2'] => h3:fresh",
+  "p[style-name='Heading 3'] => h4:fresh",
+  "p[style-name='Heading 4'] => h5:fresh",
+  "p[style-name='Heading 5'] => h6:fresh",
+  "p[style-name='Heading 6'] => h6:fresh",
+  // the ВКР template's own heading styles
+  "p[style-name='H1'] => h2:fresh",
+  "p[style-name='H2'] => h3:fresh",
+  // the practice reports' own heading styles
+  "p[style-name='Заголвоок'] => h2:fresh",
+  "p[style-name='Заголовки отчёт'] => h2:fresh",
+  "p[style-name='ОТч'] => h2:fresh",
+  // Word's table of contents: the page builds its own, so drop it
+  "p[style-name='toc 1'] => !",
+  "p[style-name='toc 2'] => !",
+  "p[style-name='toc 3'] => !",
+  "p[style-name='TOC Heading'] => !",
+  // consecutive sources share ONE <ol class="sources">; each source is a fresh <li>
+  "p[style-name='Bibliography'] => ol.sources > li:fresh",
+  "p[style-name='Bib'] => ol.sources > li:fresh",
+  // figure and table captions ("Рисунок 1 — …"), Word's built-in name and the template's
+  "p[style-name='Caption'] => p.caption:fresh",
+  "p[style-name='Cap'] => p.caption:fresh",
+  // no :fresh on purpose: consecutive code lines merge into ONE <pre>, joined by newlines
+  "p[style-name='Code'] => pre:separator('\\n')",
+  "p[style-name='List Paragraph'] => p:fresh",
+];
+
+/** Plain text of an HTML fragment: it removes tags only; the text between them stays.
+ * Examples:
+ * "<strong>3.1 Обзор <a id="x"></a>международных</strong> источников " ->
+ * "3.1 Обзор международных источников"
+ */
+function textOf(html: string): string {
+  return html.replace(/<[^>]+>/g, "").trim();
+}
+
+/** URL-friendly id:
+ * "3.1 Обзор международных источников" -> "3-1-обзор-международных-источников"
+ * "«Цель» — и задачи!"                 -> "цель-и-задачи"
+ * "  1) Итог  "                        -> "1-итог"
+ */
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-") // every run of non-letters/non-digits becomes one "-"
+    .replace(/^-|-$/g, ""); // no "-" at the start or end
+}
+
+/**
+ * "СПИСОК ИСТОЧНИКОВ" -> "Список источников". Only a heading with no lowercase letter at all
+ * changes; Latin words keep their case (in a Russian heading they're abbreviations: REST, API).
+ */
+function sentenceCase(text: string): string {
+  if (/\p{Ll}/u.test(text)) return text; // has a lowercase letter: typed that way on purpose
+  const lower = text.replace(/\p{Script=Cyrillic}+/gu, (word) =>
+    word.toLowerCase(),
+  );
+  return lower.replace(/\p{L}/u, (first) => first.toUpperCase()); // no g: the first letter only
+}
+
+/**
+ * Gives every heading an id the page can link to, with plain text inside (drops the
+ * <strong> Word adds). ids must be unique on a page, so a repeat gets "-2", "-3"…
+ */
+function withHeadingIds(html: string, page: string): string {
+  const used = new Map<string, number>(); // id → how many headings have produced it so far
+  return html.replace(
+    /<(h[2-6])>(.*?)<\/\1>/g,
+    (_match, tag: string, inner: string) => {
+      const text = sentenceCase(textOf(inner));
+      const base = slugify(text);
+      const count = (used.get(base) ?? 0) + 1; // ?? 0: a Map returns undefined for an unseen key
+      used.set(base, count);
+      const id = count === 1 ? base : `${base}-${count}`;
+      // the heading links to itself: a click puts #id in the address bar, ready to copy.
+      // "./<page>#id", not "#id": the page's <base> points at the site root
+      return `<${tag} id="${id}"><a href="./${page}#${id}">${text}</a></${tag}>`;
+    },
+  );
+}
+
+/**
+ * Drops what belongs to the printed document only (title page, оценочный лист, задание,
+ * «СОДЕРЖАНИЕ» with page numbers): the page has its own header and builds its own contents.
+ * Starts at the element whose whole text is `from`, or at the first heading without it.
+ */
+function startAt(html: string, from: string | undefined): string {
+  let start = -1;
+  if (from) {
+    const wanted = from.toUpperCase();
+    for (const m of html.matchAll(/<(h[2-6]|p)\b[^>]*>(.*?)<\/\1>/g)) {
+      if (textOf(m[2]).replace(/\s+/g, " ").toUpperCase() === wanted) {
+        start = m.index;
+        break;
+      }
+    }
+    if (start === -1)
+      throw new Error(`"${from}" not found: check the work's \`from\``);
+  } else {
+    start = html.search(/<h[2-6][ >]/); // index of the first heading, or -1 if none
+  }
+  return start === -1 ? html : html.slice(start); // no heading at all: keep everything
+}
+
+/** Converts one .docx; returns the HTML's size and the number of figures. */
+export async function convertDocx({
+  input,
+  output,
+  page,
+  from,
+  maxWidth = 1600,
+  quality = 80,
+}: ConvertOptions): Promise<{ kb: number; figures: number }> {
+  // public/ is copied to the site root on build
+  const imagesDir = `public/${page}`;
+
+  // Empty the folder but keep it: a running dev server stops serving a folder that was
+  // deleted and recreated under it. Emptying still removes stale figures from an older version.
+  await mkdir(imagesDir, { recursive: true });
+  for (const name of await readdir(imagesDir)) {
+    if (name.startsWith("figure-")) await rm(`${imagesDir}/${name}`);
+  }
+
+  let figureCount = 0;
+  /** Each figure's pixel size, by its src: the <img> gets width/height, so the browser reserves its space. */
+  const figureSizes = new Map<string, { width: number; height: number }>();
+  /** Each figure becomes a WebP file instead of base64 inside the HTML. */
+  const convertImage = mammoth.images.imgElement(async (image) => {
+    // figureCount numbers the files in document order: figure-1.webp, figure-2.webp, and so on.
+    figureCount += 1;
+    const name = `figure-${figureCount}.webp`;
+    const { width, height } = await sharp(await image.readAsBuffer())
+      // scales down to maxWidth at most; withoutEnlargement: smaller images stay as they are
+      .resize({ width: maxWidth, withoutEnlargement: true })
+      .webp({ quality })
+      .toFile(`${imagesDir}/${name}`);
+    const src = `./${page}${name}`;
+    figureSizes.set(src, { width, height });
+    return { src };
+  });
+
+  const { value: raw, messages } = await mammoth.convertToHtml(
+    { path: input },
+    { styleMap, convertImage },
+  );
+
+  /**
+   * INPUT: <h2>ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ</h2>
+   * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
+   * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
+   */
+  const html = startAt(withHeadingIds(raw, page), from)
+    // an image paragraph followed by its "Рисунок N — …" caption → <figure> + <figcaption>;
+    // the caption is also the alt text (the docx's own alt text is the diagram's Graphviz source)
+    .replace(
+      /<p><img [^>]*src="([^"]+)"[^>]*><\/p><p(?: class="caption")?>(Рисунок[^<]*)<\/p>/g,
+      (_match, src: string, caption: string) => {
+        // width/height: a lazy image is 0 px tall until it loads; with its size known, the browser
+        // reserves the space up front, so a jump to a heading below it doesn't land short
+        const size = figureSizes.get(src);
+        const dims = size
+          ? ` width="${size.width}" height="${size.height}"`
+          : "";
+        return `<figure><img src="${src}"${dims} alt="${caption}" loading="lazy" /><figcaption>${caption}</figcaption></figure>`;
+      },
+    )
+    // a figure without a "Рисунок" caption still gets its size and lazy loading
+    // (mammoth writes alt before src when the docx has alt text; that text isn't a description)
+    .replace(
+      /<img (?:alt="[^"]*" )?src="([^"]+)" \/>/g,
+      (_match, src: string) => {
+        const size = figureSizes.get(src);
+        const dims = size
+          ? ` width="${size.width}" height="${size.height}"`
+          : "";
+        return `<img src="${src}"${dims} alt="" loading="lazy" />`;
+      },
+    )
+    // the <ol> numbers the sources itself, so drop the typed "1. ", "2. "…
+    .replace(/<li>\d+\.\s*/g, "<li>");
+
+  await mkdir(dirname(output), { recursive: true });
+  await writeFile(output, html);
+
+  // mammoth reports what it couldn't map (unknown styles, unsupported elements)
+  for (const m of messages) console.warn(`${input}: ${m.type}: ${m.message}`);
+  return { kb: html.length / 1024, figures: figureCount };
+}

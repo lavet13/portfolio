@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
 import { headFor, pages } from "../../content/site";
 import { libraryEntries, type LibraryEntry } from "../../content/library";
-import { publications } from "../../content/publications";
+import { works, type Work } from "../../content/works";
 
 export const Route = createFileRoute("/library/")({
   head: () => headFor("/library/"),
@@ -17,13 +17,57 @@ function LibraryPage() {
       </h1>
       <section className="mt-12">
         <h2 className="text-xl font-semibold">Собственные публикации</h2>
-        <EntryList entries={publications} />
+        <WorkList works={works.filter((w) => w.kind === "article")} />
+      </section>
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">Отчёты о практике и НИР</h2>
+        <WorkList works={works.filter((w) => w.kind === "report")} />
       </section>
       <section className="mt-16">
         <h2 className="text-xl font-semibold">Статьи по теме работы</h2>
         <EntryList entries={libraryEntries} />
       </section>
     </>
+  );
+}
+
+/**
+ * The student's own works: the title opens the full text on /library/<slug>/. With none yet
+ * (the template), one placeholder line says what goes here.
+ */
+function WorkList({ works }: { works: Work[] }) {
+  if (works.length === 0) {
+    return (
+      <EntryList
+        entries={[
+          {
+            authors: "[[Фамилия И. О., соавторы]]",
+            title: "[[Название — добавьте работу в src/content/works.ts]]",
+            source: "[[Сборник или журнал, город, год, страницы]]",
+          },
+        ]}
+      />
+    );
+  }
+  return (
+    <ol className="mt-6 max-w-3xl list-decimal space-y-6 pl-6 marker:font-mono marker:text-sm marker:text-muted">
+      {works.map((w) => (
+        <li key={w.slug} className="pl-2">
+          <p>
+            {w.authors}{" "}
+            <Link
+              to="/library/$slug/"
+              params={{ slug: w.slug }}
+              className="text-stamp"
+            >
+              {w.title}
+            </Link>
+          </p>
+          <p className="mt-1 text-sm text-muted">{w.source}</p>
+          {w.annotation && <p className="mt-2 text-sm">{w.annotation}</p>}
+        </li>
+      ))}
+    </ol>
   );
 }
 

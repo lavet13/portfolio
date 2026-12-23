@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { headFor, pages } from "../../content/site";
 import { projects } from "../../content/projects";
 import { Fill } from "../../components/fill";
-import { publications } from "../../content/publications";
+import { works } from "../../content/works";
 import { libraryEntries } from "../../content/library";
 import {
   builtOn,
@@ -93,7 +93,7 @@ function SiteMeasurements() {
   }, [measurements]);
 
   // counted from the content itself, so always current
-  const materials = publications.length + libraryEntries.length;
+  const materials = works.length + libraryEntries.length;
 
   return (
     <section className="mt-16 max-w-3xl">

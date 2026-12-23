@@ -13,7 +13,10 @@ import { cn } from "../lib/utils";
 export function EndpointNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // .find returns PagePath | undefined: typed, and undefined on the 404 page
-  const current = pageOrder.find((p) => p === pathname);
+  // the page itself, or the page it belongs to: /library/<work>/ is part of /library/
+  const current = pageOrder.find((p) =>
+    p === "/" ? pathname === "/" : pathname.startsWith(p),
+  );
   // controlled: we own the open state, so a tapped link can close it
   const [open, setOpen] = useState(false);
 
@@ -85,7 +88,9 @@ function EndpointList({ onNavigate }: { onNavigate?: () => void }) {
         <li key={path}>
           <Link
             to={path}
-            activeOptions={{ exact: true }}
+            // "/" only on the home page itself; the others also on their sub-pages
+            // (a work's page /library/<slug>/ keeps «Библиотека» highlighted)
+            activeOptions={{ exact: path === "/" }}
             onClick={(e) => handleClick(e, path)}
             className="group relative grid grid-cols-[5.25rem_1fr] items-baseline gap-3 rounded-md px-3 py-2 no-underline"
           >

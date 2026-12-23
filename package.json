@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "yarn photo && vite",
+    "dev": "yarn photo && yarn works && vite",
     "diss": "node scripts/docx-to-html.ts src/content/referat.docx src/content/referat.html",
-    "build": "yarn diss && yarn photo && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/measure.ts && tsc -b",
+    "build": "yarn diss && yarn works && yarn photo && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/measure.ts && tsc -b",
     "photo": "node scripts/photo.ts",
     "measure": "node scripts/measure.ts",
+    "works": "node scripts/works.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },
