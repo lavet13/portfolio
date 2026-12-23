@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { person } from "../../../content/site";
-import { works, type Work } from "../../../content/works";
+import { works } from "../../../content/works";
+import type { Work } from "../../../lib/work";
 
 export const Route = createFileRoute("/library/$slug/")({
   loader: async ({ params }) => {

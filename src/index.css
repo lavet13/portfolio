@@ -245,6 +245,12 @@
   }
   .prose-ru :is(td, th) {
     @apply border border-rule px-2 py-1 align-top;
+    /* only hyphenation breaks words here: "anywhere" would let the columns shrink until words
+       split mid-word ("CloudPa|yments"); a wide table scrolls inside itself instead */
+    overflow-wrap: normal;
+  }
+  .prose-ru :is(td, th) p {
+    @apply my-0; /* a cell's paragraph doesn't need the text's spacing */
   }
   .prose-ru > p > img {
     @apply my-6 h-auto rounded-md border border-rule;

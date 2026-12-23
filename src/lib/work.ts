@@ -1,0 +1,27 @@
+/**
+ * One work on /library/ with a full-text page at /library/<slug>/, converted from a .docx in
+ * src/content/works/ (scripts/works.ts). The list itself is src/content/works.ts; the type
+ * lives here, on the template, so changing it never needs a change to each student's list.
+ */
+export type Work = {
+  /** The page's address: /library/<slug>/. Latin letters, digits and "-" */
+  slug: string;
+  /**
+   * Where /library/ lists it: «Собственные публикации» (article), «Отчёты о практике и НИР»
+   * (report), «Публикации научного руководителя» (supervisor)
+   */
+  kind: "article" | "report" | "supervisor";
+  authors: string;
+  title: string;
+  /** Where it was published or submitted, described per ГОСТ */
+  source: string;
+  annotation?: string;
+  /** The .docx in src/content/works/ */
+  docx: string;
+  /**
+   * Where the page's text starts: the whole text of a heading or paragraph, e.g. "ВВЕДЕНИЕ"
+   * or "Аннотация:", to leave out a title page. Without it, the text starts at the
+   * document's beginning. See scripts/docx.ts.
+   */
+  from?: string;
+};
