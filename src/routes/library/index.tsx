@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
 import { headFor, pages } from "../../content/site";
 import { libraryEntries, type LibraryEntry } from "../../content/library";
-import { works, type Work } from "../../content/works";
+import { works } from "../../content/works";
+import type { Work } from "../../lib/work";
 
 export const Route = createFileRoute("/library/")({
   head: () => headFor("/library/"),
@@ -22,6 +23,12 @@ function LibraryPage() {
       <section className="mt-16">
         <h2 className="text-xl font-semibold">Отчёты о практике и НИР</h2>
         <WorkList works={works.filter((w) => w.kind === "report")} />
+      </section>
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">
+          Публикации научного руководителя
+        </h2>
+        <WorkList works={works.filter((w) => w.kind === "supervisor")} />
       </section>
       <section className="mt-16">
         <h2 className="text-xl font-semibold">Статьи по теме работы</h2>

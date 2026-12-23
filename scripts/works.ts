@@ -34,7 +34,9 @@ for (const work of works) {
     input,
     output: `${DIR}/${work.slug}.html`,
     page: `library/${work.slug}/`,
-    from: work.from,
+    // no `from`: a work keeps its text from the start (an article's first heading may come
+    // late, e.g. «Список литературы»); unlike the реферат, which starts at its first heading
+    from: work.from ?? "",
     maxWidth: 800,
     quality: 50,
   });

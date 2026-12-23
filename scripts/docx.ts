@@ -19,7 +19,8 @@ export type ConvertOptions = {
   /**
    * Where the page's text starts: the first heading or paragraph whose whole text is this
    * (case ignored), e.g. "ВВЕДЕНИЕ" or "Аннотация:". Everything before it (title page,
-   * оценочный лист, задание, contents) belongs to the printed document. Default: the first heading.
+   * оценочный лист, задание, contents) belongs to the printed document. "" keeps everything
+   * from the document's beginning. Default: the first heading.
    */
   from?: string;
   /** Figures are scaled down to this width at most, in px */
@@ -124,9 +125,11 @@ function withHeadingIds(html: string, page: string): string {
 /**
  * Drops what belongs to the printed document only (title page, оценочный лист, задание,
  * «СОДЕРЖАНИЕ» with page numbers): the page has its own header and builds its own contents.
- * Starts at the element whose whole text is `from`, or at the first heading without it.
+ * Starts at the element whose whole text is `from`, at the beginning when `from` is "",
+ * or at the first heading without it.
  */
 function startAt(html: string, from: string | undefined): string {
+  if (from === "") return html;
   let start = -1;
   if (from) {
     const wanted = from.toUpperCase();
