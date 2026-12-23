@@ -179,9 +179,6 @@
     hyphens: auto; /* lets the browser hyphenate Russian, which works because <html lang="ru"> */
     overflow-wrap: anywhere; /* a long URL in a source list breaks instead of widening the page on phones */
   }
-  .prose-ru figure img {
-    cursor: zoom-in; /* a click opens it full screen (ImageViewer) */
-  }
   .prose-ru h2 {
     @apply mt-14 mb-4 text-xl font-semibold tracking-tight;
   }
@@ -233,28 +230,39 @@
   .prose-ru figcaption {
     @apply mt-3 text-sm text-muted;
   }
-  /* lists and tables in the converted works (preflight removes list markers) */
-  .prose-ru ol:not(.sources) {
+  /* The converted documents (.doc: the реферат, each work on /library/): the text itself,
+     not the page around it, so the contents column of /diss/ keeps its plain list. */
+  .doc > p:not(:has(> img)) {
+    /* ГОСТ-style paragraphs: a 1.25 cm first-line indent, justified (hyphens: auto, set on
+       .prose-ru, keeps the word spacing even) */
+    text-indent: 1.25cm;
+    text-align: justify;
+  }
+  /* lists and tables (preflight removes list markers) */
+  .doc ol:not(.sources) {
     @apply my-4 list-decimal space-y-1 pl-6;
   }
-  .prose-ru ul {
+  .doc ul {
     @apply my-4 list-disc space-y-1 pl-6;
   }
-  .prose-ru table {
+  .doc table {
     @apply my-6 block overflow-x-auto text-sm; /* block: a wide table scrolls inside itself */
   }
-  .prose-ru :is(td, th) {
+  .doc :is(td, th) {
     @apply border border-rule px-2 py-1 align-top;
     /* only hyphenation breaks words here: "anywhere" would let the columns shrink until words
        split mid-word ("CloudPa|yments"); a wide table scrolls inside itself instead */
     overflow-wrap: normal;
   }
-  .prose-ru :is(td, th) p {
+  .doc :is(td, th) p {
     @apply my-0; /* a cell's paragraph doesn't need the text's spacing */
   }
-  .prose-ru > p > img {
+  .doc > p > img {
     @apply my-6 h-auto rounded-md border border-rule;
     background: white;
+  }
+  .doc img {
+    cursor: zoom-in; /* a click opens it full screen (ImageViewer) */
   }
   .prose-ru ol.sources {
     @apply list-decimal space-y-2 pl-6 text-sm;

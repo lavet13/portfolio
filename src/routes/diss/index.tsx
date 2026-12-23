@@ -4,6 +4,7 @@ import { headFor, pages, person } from "../../content/site";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
+import { imageFromClick } from "../../lib/image-from-click";
 import { cn } from "../../lib/utils";
 
 export const Route = createFileRoute("/diss/")({
@@ -107,9 +108,9 @@ function AbstractPage() {
   function handleClick(e: MouseEvent<HTMLDivElement>) {
     const plainClick =
       e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-    if (e.target instanceof HTMLImageElement && e.target.closest("figure")) {
-      console.log("clicked");
-      setViewed({ src: e.target.currentSrc, alt: e.target.alt });
+    const image = imageFromClick(e.target);
+    if (image) {
+      setViewed(image);
       return;
     }
     const link = e.target instanceof Element ? e.target.closest("a") : null;
@@ -162,7 +163,8 @@ function AbstractPage() {
 
 /** The converted document. Our own, converted at build time, so inserting it as HTML is safe. */
 function Referat({ html }: { html: string }) {
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  // .doc: the converted text itself (indents, lists, tables in index.css; images open full screen)
+  return <div className="doc" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** The template branch: the portal's section structure with hints to fill in. */

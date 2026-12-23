@@ -39,6 +39,7 @@ for (const work of works) {
     from: work.from ?? "",
     maxWidth: 800,
     quality: 50,
+    withoutEnglishTail: true,
   });
   console.log(`${work.slug}: ${Math.round(kb)} KB of text, ${figures} figures`);
 }

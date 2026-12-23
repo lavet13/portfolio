@@ -27,6 +27,11 @@ export type ConvertOptions = {
   maxWidth?: number;
   /** WebP quality of the figures, 1-100 */
   quality?: number;
+  /**
+   * Drop the English part at the end (an article's English title, authors, abstract and
+   * keywords, a «Summary»): the site's text is Russian only.
+   */
+  withoutEnglishTail?: boolean;
 };
 
 /**
@@ -147,6 +152,27 @@ function startAt(html: string, from: string | undefined): string {
   return start === -1 ? html : html.slice(start); // no heading at all: keep everything
 }
 
+/**
+ * Cuts the trailing run of elements written in English: each with Latin letters and no
+ * Cyrillic, empty ones in between allowed. Stops at the first element with Russian text or
+ * an image, so a report's appendix of slides stays. Nothing English at the end: unchanged.
+ */
+function withoutEnglishTail(html: string): string {
+  const blocks = [
+    ...html.matchAll(
+      /<(h[2-6]|p|ol|ul|table|figure|pre)\b[^>]*>[\s\S]*?<\/\1>/g,
+    ),
+  ];
+  let cut = -1;
+  for (const block of blocks.reverse()) {
+    if (/<img\b/.test(block[0])) break;
+    const text = textOf(block[0]);
+    if (/\p{Script=Cyrillic}/u.test(text)) break;
+    if (/[A-Za-z]/.test(text)) cut = block.index; // English: the cut moves up to here
+  }
+  return cut === -1 ? html : html.slice(0, cut);
+}
+
 /** Converts one .docx; returns the HTML's size and the number of figures. */
 export async function convertDocx({
   input,
@@ -155,6 +181,7 @@ export async function convertDocx({
   from,
   maxWidth = 1600,
   quality = 80,
+  withoutEnglishTail: dropEnglish = false,
 }: ConvertOptions): Promise<{ kb: number; figures: number }> {
   // public/ is copied to the site root on build
   const imagesDir = `public/${page}`;
@@ -194,7 +221,8 @@ export async function convertDocx({
    * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
    * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
    */
-  const html = startAt(withHeadingIds(raw, page), from)
+  const text = startAt(withHeadingIds(raw, page), from);
+  const html = (dropEnglish ? withoutEnglishTail(text) : text)
     // an image paragraph followed by its "Рисунок N — …" caption → <figure> + <figcaption>;
     // the caption is also the alt text (the docx's own alt text is the diagram's Graphviz source)
     .replace(

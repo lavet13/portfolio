@@ -2,6 +2,12 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { person } from "../../../content/site";
 import { works } from "../../../content/works";
 import type { Work } from "../../../lib/work";
+import {
+  ImageViewer,
+  type ViewedImage,
+} from "../../../components/image-viewer";
+import { imageFromClick } from "../../../lib/image-from-click";
+import { useState } from "react";
 
 export const Route = createFileRoute("/library/$slug/")({
   loader: async ({ params }) => {
@@ -60,6 +66,7 @@ async function loadText(slug: string): Promise<string> {
 
 function WorkPage() {
   const { work, html } = Route.useLoaderData();
+  const [viewed, setViewed] = useState<ViewedImage | null>(null);
   return (
     <>
       <Link to="/library/" className="text-sm text-muted hover:text-stamp">
@@ -69,11 +76,17 @@ function WorkPage() {
         {work.title}
       </h1>
       <WorkFacts work={work} />
+      {/* a click on any image opens it full screen (delegated: the text is plain HTML) */}
       <article
-        className="prose-ru mt-10"
+        className="prose-ru doc mt-10"
         data-work={work.slug}
+        onClick={(e) => {
+          const image = imageFromClick(e.target);
+          if (image) setViewed(image);
+        }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      <ImageViewer image={viewed} onClose={() => setViewed(null)} />
     </>
   );
 }
