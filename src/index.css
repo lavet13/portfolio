@@ -177,6 +177,7 @@
   .prose-ru {
     max-width: 68ch; /* ch is the width of the “0” glyph, so about 68 characters per line, the readable measure. */
     hyphens: auto; /* lets the browser hyphenate Russian, which works because <html lang="ru"> */
+    overflow-wrap: anywhere; /* a long URL in a source list breaks instead of widening the page on phones */
   }
   .prose-ru figure img {
     cursor: zoom-in; /* a click opens it full screen (ImageViewer) */
@@ -231,6 +232,23 @@
   }
   .prose-ru figcaption {
     @apply mt-3 text-sm text-muted;
+  }
+  /* lists and tables in the converted works (preflight removes list markers) */
+  .prose-ru ol:not(.sources) {
+    @apply my-4 list-decimal space-y-1 pl-6;
+  }
+  .prose-ru ul {
+    @apply my-4 list-disc space-y-1 pl-6;
+  }
+  .prose-ru table {
+    @apply my-6 block overflow-x-auto text-sm; /* block: a wide table scrolls inside itself */
+  }
+  .prose-ru :is(td, th) {
+    @apply border border-rule px-2 py-1 align-top;
+  }
+  .prose-ru > p > img {
+    @apply my-6 h-auto rounded-md border border-rule;
+    background: white;
   }
   .prose-ru ol.sources {
     @apply list-decimal space-y-2 pl-6 text-sm;
