@@ -97,6 +97,7 @@ function WorkFacts({ work }: { work: Work }) {
     <div className="mt-4 max-w-3xl space-y-1 text-sm text-muted">
       <p>{work.authors}</p>
       <p>{work.source}</p>
+      {work.note && <p>{work.note}</p>}
     </div>
   );
 }

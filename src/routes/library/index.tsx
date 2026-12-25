@@ -11,6 +11,7 @@ export const Route = createFileRoute("/library/")({
 });
 
 function LibraryPage() {
+  const topic = works.filter((w) => w.kind === "topic");
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight">
@@ -32,7 +33,13 @@ function LibraryPage() {
       </section>
       <section className="mt-16">
         <h2 className="text-xl font-semibold">Статьи по теме работы</h2>
-        <EntryList entries={libraryEntries} />
+        {/* those with a full-text copy here first, then the ones still only described */}
+        {topic.length > 0 && <WorkList works={topic} />}
+        {libraryEntries.length > 0 && <EntryList entries={libraryEntries} />}
+      </section>
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">Переводы статей</h2>
+        <WorkList works={works.filter((w) => w.kind === "translation")} />
       </section>
     </>
   );
@@ -71,6 +78,7 @@ function WorkList({ works }: { works: Work[] }) {
             </Link>
           </p>
           <p className="mt-1 text-sm text-muted">{w.source}</p>
+          {w.note && <p className="text-sm text-muted">{w.note}</p>}
           {w.annotation && <p className="mt-2 text-sm">{w.annotation}</p>}
         </li>
       ))}

@@ -8,13 +8,17 @@ export type Work = {
   slug: string;
   /**
    * Where /library/ lists it: «Собственные публикации» (article), «Отчёты о практике и НИР»
-   * (report), «Публикации научного руководителя» (supervisor)
+   * (report), «Публикации научного руководителя» (supervisor), «Статьи по теме работы»
+   * (topic: an article by other authors, hosted as a full-text copy), «Переводы статей»
+   * (translation: a Russian translation of an English article)
    */
-  kind: "article" | "report" | "supervisor";
+  kind: "article" | "report" | "supervisor" | "topic" | "translation";
   authors: string;
   title: string;
-  /** Where it was published or submitted, described per ГОСТ */
+  /** Where it was published or submitted, described per ГОСТ (a translation: the original's) */
   source: string;
+  /** One more line under the source, e.g. «Перевод с английского: Фамилия И. О.» */
+  note?: string;
   annotation?: string;
   /** The .docx in src/content/works/ */
   docx: string;
