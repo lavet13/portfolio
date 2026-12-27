@@ -5,7 +5,7 @@ import { makeRouter } from "./router.ts";
 import "./index.css";
 
 const basepath = import.meta.env.DEV
-  ? import.meta.env.BASE_URL // dev server: no <base> tag exists; I checked, this is "/" in dev
+  ? import.meta.env.BASE_URL // dev server: always at the root, "/" (devBase() in vite.config.ts writes the same <base>)
   : new URL(document.baseURI).pathname; // build: baseURI = the page's <base href> resolved to absolute, i.e. the site root, wherever it's hosted
 
 // Someone may link to .../bio/index.html (a portal, an old bookmark); the router only knows /bio/.

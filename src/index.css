@@ -173,9 +173,9 @@
 }
 
 @layer components {
-  /* Long-form text (реферат, bio): measure capped at ~68 characters */
+  /* Long-form text (the реферат, the works on /library/) */
   .prose-ru {
-    max-width: 68ch; /* ch is the width of the “0” glyph, so about 68 characters per line, the readable measure. */
+    max-width: 48rem; /* 768px, the same as max-w-3xl, so the text ends where the titles and lists do */
     hyphens: auto; /* lets the browser hyphenate Russian, which works because <html lang="ru"> */
     overflow-wrap: anywhere; /* a long URL in a source list breaks instead of widening the page on phones */
   }
