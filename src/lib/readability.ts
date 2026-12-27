@@ -26,23 +26,48 @@ export function readabilityOf(html: string): Readability | undefined {
 
   const sentences: string[][] = []; // each sentence is its list of words
   let allWords = 0; // for the reading time: short lines and Latin words are read too
+
+  // Every paragraph and list item. A match is [whole match, tag name, text inside]; the two
+  // empty places in [, , block] skip the first two.
+  //   <(p|li)\b[^>]*>   the opening tag, with any attributes
+  //   ([\s\S]*?)        the text: any characters, as few as possible
+  //   <\/\1>            the closing tag of the same name (\1 = what (p|li) matched)
   for (const [, , block] of prose.matchAll(
     /<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/g,
   )) {
     const text = block
-      .replace(/<[^>]+>/g, "") // tags
-      .replace(/&[a-z]+;/g, " ") // entities
+      // tags inside the paragraph: "<", anything but ">", ">"
+      .replace(/<[^>]+>/g, "")
+      // entities, HTML's codes for special characters: "&nbsp;", "&amp;" -> a space
+      .replace(/&[a-z]+;/g, " ")
+      // links: "http", maybe "s", "://", then everything up to the next space
       .replace(/https?:\/\/\S+/g, "")
-      // the dot of "т. д.", "г.", "рис." or an initial ("И. В.") doesn't end a sentence
+      // The dot of an abbreviation ("т. д.", "рис.") or an initial ("И. В.") doesn't end a
+      // sentence, so drop it: "рис. 1" -> "рис 1".
+      //   (?<![А-Яа-яЁё])   no Russian letter before: "г." matches, the end of "год." doesn't
+      //   ([А-ЯЁ]|…)        group 1: one capital letter, or one of the listed abbreviations
+      //   \.                a real dot (a bare . means "any character")
+      //   "$1"              put group 1 back, without the dot
       .replace(
         /(?<![А-Яа-яЁё])([А-ЯЁ]|[тдепг]|гг|рис|см|др|им|ст|руб|англ)\./g,
         "$1",
       );
+
+    // Words in any alphabet and numbers; "веб-сайт", "3.5" and "2025/26" are one word each.
+    //   [\p{L}\p{N}]+      letters or digits
+    //   (?:[-.,/]…)*      then any number of "one of - . , / and more letters or digits"
+    // match returns null when it finds nothing: ?. and ?? turn that into 0
     allWords +=
       text.match(/[\p{L}\p{N}]+(?:[-.,/][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+
+    // Cut the paragraph into sentences.
+    //   [.!?…]+           one or more end marks: ".", "?!", "..."
+    //   (?=\s|$)          only before a space or the end of the text, so "3.5" stays whole
     for (const sentence of text.split(/[.!?…]+(?=\s|$)/)) {
+      // Russian words only (syllables are counted by Russian vowels); "веб-сайт" is one word
       const words = sentence.match(/[А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)*/g) ?? [];
-      if (words.length >= 3) sentences.push(words); // shorter: a label, not a sentence
+      // one or two words are a label, not a sentence
+      if (words.length >= 3) sentences.push(words);
     }
   }
 
