@@ -71,6 +71,7 @@ const styleMap = [
   // no :fresh on purpose: consecutive code lines merge into ONE <pre>, joined by newlines
   "p[style-name='Code'] => pre:separator('\\n')",
   "p[style-name='List Paragraph'] => p:fresh",
+  "highlight => mark"
 ];
 
 /** Plain text of an HTML fragment: it removes tags only; the text between them stays.
@@ -106,6 +107,11 @@ function sentenceCase(text: string): string {
   return lower.replace(/\p{L}/u, (first) => first.toUpperCase()); // no g: the first letter only
 }
 
+/**
+ * INPUT: <h2>ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ</h2>
+ * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
+ * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
+ */
 /**
  * Gives every heading an id the page can link to, with plain text inside (drops the
  * <strong> Word adds). ids must be unique on a page, so a repeat gets "-2", "-3"…
@@ -216,11 +222,6 @@ export async function convertDocx({
     { styleMap, convertImage },
   );
 
-  /**
-   * INPUT: <h2>ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ</h2>
-   * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
-   * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
-   */
   const text = startAt(withHeadingIds(raw, page), from);
   const html = (dropEnglish ? withoutEnglishTail(text) : text)
     // an image paragraph followed by its "Рисунок N — …" caption → <figure> + <figcaption>;
@@ -257,5 +258,5 @@ export async function convertDocx({
 
   // mammoth reports what it couldn't map (unknown styles, unsupported elements)
   for (const m of messages) console.warn(`${input}: ${m.type}: ${m.message}`);
-  return { kb: html.length / 1024, figures: figureCount };
+  return { kb: Buffer.byteLength(html) / 1024, figures: figureCount };
 }

@@ -4,7 +4,9 @@ import { headFor, pages, person } from "../../content/site";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
+import { ReadabilityNote } from "../../components/readability-note";
 import { imageFromClick } from "../../lib/image-from-click";
+import { readabilityOf } from "../../lib/readability";
 import { cn } from "../../lib/utils";
 
 export const Route = createFileRoute("/diss/")({
@@ -24,6 +26,9 @@ const generated = import.meta.glob<string>("../../content/referat.html", {
   eager: true,
 });
 const referat: string | undefined = Object.values(generated)[0];
+
+/** Counted once, when the module loads; undefined on the template, which has no document. */
+const readability = referat ? readabilityOf(referat) : undefined;
 
 type Entry = { id: string; title: string; nested: boolean };
 
@@ -141,6 +146,7 @@ function AbstractPage() {
       <p className="mt-6 text-lg">
         <Fill>{person.thesis}</Fill>
       </p>
+      {readability && <ReadabilityNote value={readability} />}
       {/* xl+: the document and a sticky contents column beside it; below xl: contents on top */}
       <div
         onClick={handleClick}
