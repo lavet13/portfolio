@@ -17,6 +17,11 @@ export type Work = {
   title: string;
   /** Where it was published or submitted, described per ГОСТ (a translation: the original's) */
   source: string;
+  /**
+   * The original on the publisher's site. Not needed when `source` has an EDN code
+   * ("… — EDN RZYZBG."): the eLIBRARY address is made from it, see originalUrl below.
+   */
+  href?: string;
   /** One more line under the source, e.g. «Перевод с английского: Фамилия И. О.» */
   note?: string;
   annotation?: string;
@@ -29,3 +34,14 @@ export type Work = {
    */
   from?: string;
 };
+
+/**
+ * The address of the original: the work's own `href`, or its eLIBRARY record, whose address
+ * is the EDN code itself: "EDN RZYZBG" -> https://elibrary.ru/rzyzbg.
+ * undefined for a work with neither (a report, an unpublished article).
+ */
+export function originalUrl(work: Work): string | undefined {
+  if (work.href) return work.href;
+  const edn = work.source.match(/EDN ([A-Z]{6})/)?.[1];
+  return edn && `https://elibrary.ru/${edn.toLowerCase()}`;
+}

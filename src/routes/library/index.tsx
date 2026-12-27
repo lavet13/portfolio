@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
+import { OriginalLink } from "../../components/original-link";
 import { headFor, pages } from "../../content/site";
 import { libraryEntries, type LibraryEntry } from "../../content/library";
 import { works } from "../../content/works";
@@ -79,6 +80,7 @@ function WorkList({ works }: { works: Work[] }) {
           </p>
           <p className="mt-1 text-sm text-muted">{w.source}</p>
           {w.note && <p className="text-sm text-muted">{w.note}</p>}
+          <OriginalLink work={w} />
           {w.annotation && <p className="mt-2 text-sm">{w.annotation}</p>}
         </li>
       ))}

@@ -19,6 +19,7 @@ if (existsSync(DIR)) {
     if (name.endsWith(".html")) await rm(`${DIR}/${name}`);
   }
 }
+
 if (existsSync("public/library")) {
   const slugs = new Set(works.map((w) => w.slug));
   for (const name of await readdir("public/library")) {
@@ -41,7 +42,9 @@ for (const work of works) {
     quality: 50,
     withoutEnglishTail: true,
   });
+
   console.log(`${work.slug}: ${Math.round(kb)} KB of text, ${figures} figures`);
 }
+
 if (works.length === 0)
   console.log("no works in src/content/works.ts: nothing to convert");
