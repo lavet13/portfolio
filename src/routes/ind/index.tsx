@@ -93,7 +93,9 @@ function SiteMeasurements() {
   }, [measurements]);
 
   // counted from the content itself, so always current
-  const materials = works.length + libraryEntries.length;
+  // the оценочный лист counts translations separately
+  const translations = works.filter((w) => w.kind === "translation").length;
+  const materials = works.length - translations + libraryEntries.length;
 
   return (
     <section className="mt-16 max-w-3xl">
@@ -144,6 +146,14 @@ function SiteMeasurements() {
               <td className="py-2 pr-4 whitespace-nowrap text-muted">от 15</td>
               <td className="py-2 whitespace-nowrap">
                 {status(materials >= 15)}
+              </td>
+            </tr>
+            <tr className="border-t border-rule">
+              <td className="py-2 pr-4">Переводов статей</td>
+              <td className="py-2 pr-4">{translations}</td>
+              <td className="py-2 pr-4 whitespace-nowrap text-muted">от 5</td>
+              <td className="py-2 whitespace-nowrap">
+                {status(translations >= 5)}
               </td>
             </tr>
           </tbody>

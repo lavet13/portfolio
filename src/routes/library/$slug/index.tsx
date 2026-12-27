@@ -6,6 +6,7 @@ import {
   ImageViewer,
   type ViewedImage,
 } from "../../../components/image-viewer";
+import { OriginalLink } from "../../../components/original-link";
 import { imageFromClick } from "../../../lib/image-from-click";
 import { useState } from "react";
 
@@ -97,6 +98,8 @@ function WorkFacts({ work }: { work: Work }) {
     <div className="mt-4 max-w-3xl space-y-1 text-sm text-muted">
       <p>{work.authors}</p>
       <p>{work.source}</p>
+      {work.note && <p>{work.note}</p>}
+      <OriginalLink work={work} />
     </div>
   );
 }
