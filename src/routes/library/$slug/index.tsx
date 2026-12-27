@@ -16,6 +16,10 @@ export const Route = createFileRoute("/library/$slug/")({
     if (!work) throw notFound(); // an unknown slug: the site's 404 page
     return { work, html: await loadText(work.slug) };
   },
+  // A text never changes while the site is open, so a loaded one is never stale: the router
+  // reuses it instead of running the loader (and its fetch) on every visit. The default is 0.
+  staleTime: Infinity,
+  preloadStaleTime: Infinity, // the same for a text loaded by a link's preload
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { work } = loaderData;
@@ -52,11 +56,12 @@ async function loadText(slug: string): Promise<string> {
     const load = files[`../../../content/works/${slug}.html`];
     return load ? await load() : "";
   }
-  // The page opened directly: main.tsx runs router.load() (this loader) before React
+  // The page opened directly (a shared link, F5): main.tsx runs router.load() (this loader) before React
   // replaces the prerendered page, so the text is still in it.
   const inPage = document.querySelector(`[data-work="${slug}"]`);
   if (inPage) return inPage.innerHTML;
   // Reached by a click from another page: take the text from this work's own page.
+  // The links on /library/ preload it, so it is usually here before the click.
   const response = await fetch(`./library/${slug}/`);
   const page = new DOMParser().parseFromString(
     await response.text(),

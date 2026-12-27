@@ -73,6 +73,7 @@ function WorkList({ works }: { works: Work[] }) {
             <Link
               to="/library/$slug/"
               params={{ slug: w.slug }}
+              preload="intent" // hover, focus or touch: load the text before the click
               className="text-stamp"
             >
               {w.title}
