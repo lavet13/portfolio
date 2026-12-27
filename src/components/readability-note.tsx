@@ -1,5 +1,5 @@
 import { Dialog } from "radix-ui";
-import type { Readability } from "../lib/readability";
+import { WORDS_PER_MINUTE, type Readability } from "../lib/readability";
 
 /** 2.5349 -> "2,53" */
 const number = (n: number, digits: number) =>
@@ -12,17 +12,18 @@ const scale = [
   { from: -Infinity, range: "ниже 30", meaning: "для специалистов" },
 ];
 
-/** «Индекс удобочитаемости Флеша: 24», with a dialog that explains the formula. */
+/** «Время чтения… Индекс удобочитаемости Флеша…», with a dialog that explains both numbers. */
 export function ReadabilityNote({ value }: { value: Readability }) {
-  const { sentenceLength, wordLength, index } = value;
+  const { sentenceLength, wordLength, index, words, minutes } = value;
   const current = scale.find((s) => index >= s.from);
   return (
     <Dialog.Root>
       <p className="text-sm text-muted">
-        Индекс удобочитаемости Флеша: {number(index, 0)}.{" "}
+        Время чтения: около {minutes} мин. Индекс удобочитаемости Флеша:{" "}
+        {number(index, 0)}.{" "}
         {/* Trigger opens the dialog and gets the focus back when it closes */}
         <Dialog.Trigger className="cursor-pointer text-stamp underline underline-offset-4">
-          Как он считается?
+          Как это считается?
         </Dialog.Trigger>
       </p>
       {/* Portal: the dialog is rendered at the end of <body>, above the whole page */}
@@ -33,11 +34,18 @@ export function ReadabilityNote({ value }: { value: Readability }) {
           className="data-[state=open]:animate-surface-in data-[state=closed]:animate-surface-out fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg border border-rule bg-surface p-6"
         >
           <Dialog.Title className="pr-10 text-lg font-semibold">
-            Индекс удобочитаемости Флеша
+            Время чтения и удобочитаемость
           </Dialog.Title>
           <p className="mt-3">
-            Показывает, насколько легко читать текст: чем выше число, тем проще.
-            Коэффициенты для русского языка подобрала И. В. Оборнева.
+            <b>Время чтения.</b> В тексте {words.toLocaleString("ru-RU")} слов,
+            взрослый человек читает в среднем {WORDS_PER_MINUTE} слова в минуту:{" "}
+            {words.toLocaleString("ru-RU")} ÷ {WORDS_PER_MINUTE} ≈ {minutes}{" "}
+            мин.
+          </p>
+          <p className="mt-3">
+            <b>Индекс Флеша</b> показывает, насколько легко читать текст: чем
+            выше число, тем проще. Коэффициенты для русского языка подобрала И.
+            В. Оборнева.
           </p>
           <p className="mt-4 rounded-md bg-paper p-3 font-mono text-sm">
             206,835 − 1,3 × ASL − 60,1 × ASW

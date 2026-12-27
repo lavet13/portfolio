@@ -76,7 +76,7 @@ function HobbySection() {
         <Fill>{hobby.heading}</Fill>
       </h2>
       {hobby.text.map((paragraph) => (
-        <p key={paragraph} className="mt-3 max-w-[60ch]">
+        <p key={paragraph} className="mt-3">
           <Fill>{paragraph}</Fill>
         </p>
       ))}
