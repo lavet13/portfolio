@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { headFor, pages } from "../../content/site";
 import { projects } from "../../content/projects";
+import { hobby } from "../../content/hobby";
 import { Fill } from "../../components/fill";
 import { works } from "../../content/works";
 import { libraryEntries } from "../../content/library";
@@ -60,8 +61,42 @@ function ProjectsPage() {
         ))}
       </ul>
 
+      <HobbySection />
+
       <SiteMeasurements />
     </>
+  );
+}
+
+/** The author's hobby and the masters of past years who share it (src/content/hobby.ts). */
+function HobbySection() {
+  return (
+    <section className="mt-16 max-w-3xl">
+      <h2 className="text-xl font-semibold">
+        <Fill>{hobby.heading}</Fill>
+      </h2>
+      {hobby.text.map((paragraph) => (
+        <p key={paragraph} className="mt-3 max-w-[60ch]">
+          <Fill>{paragraph}</Fill>
+        </p>
+      ))}
+      <h3 className="mt-8 text-lg font-semibold">
+        Магистры ДонНТУ со схожим увлечением
+      </h3>
+      <ul className="mt-3">
+        {hobby.masters.map((m) => (
+          <li key={m.href} className="border-t border-rule py-3">
+            <a href={m.href} className="text-stamp">
+              <Fill>{m.name}</Fill>
+            </a>{" "}
+            <span className="text-sm text-muted">({m.year})</span>
+            <p className="text-sm text-muted">
+              <Fill>{m.note}</Fill>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
