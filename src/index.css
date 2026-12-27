@@ -238,6 +238,9 @@
     text-indent: 1.25cm;
     text-align: justify;
   }
+  .doc mark {
+    @apply bg-ink text-paper
+  }
   /* lists and tables (preflight removes list markers) */
   .doc ol:not(.sources) {
     @apply my-4 list-decimal space-y-1 pl-6;
