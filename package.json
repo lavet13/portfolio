@@ -8,6 +8,7 @@
     "diss": "node scripts/docx-to-html.ts src/content/referat.docx src/content/referat.html",
     "build": "yarn diss && yarn works && yarn photo && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/measure.ts && tsc -b",
     "photo": "node scripts/photo.ts",
+    "video": "node scripts/video.ts",
     "measure": "node scripts/measure.ts",
     "works": "node scripts/works.ts",
     "lint": "eslint .",

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
@@ -28,6 +29,8 @@ export default defineConfig({
   // `yarn dev` after adding or removing the photo. Its type: src/globals.d.ts
   define: {
     __HAS_PHOTO__: JSON.stringify(findPhoto() !== undefined),
+    // the same for the home page's video, made by `yarn video <recording>`
+    __HAS_VIDEO__: JSON.stringify(existsSync("public/video.mp4")),
   },
   plugins: [
     devBase(),

@@ -28,6 +28,10 @@ function ResumePage() {
         <Fill>{about.intro}</Fill>
       </p>
 
+      <Section title="Видеовизитка">
+        <IntroVideo />
+      </Section>
+
       {resume.general && (
         <Section title="Общая информация">
           <Rows rows={resume.general.map((row) => [row.label, row.value])} />
@@ -63,6 +67,32 @@ function ResumePage() {
         />
       </Section>
     </>
+  );
+}
+
+/**
+ * The video about the author: the home page only, as the masters portal asks. Without one
+ * (the template) a placeholder of the same size holds its place.
+ */
+function IntroVideo() {
+  // aspect-video: 16:9, so the page doesn't jump when the video's own size becomes known
+  const box = "aspect-video w-full max-w-xl rounded-lg ring-1 ring-rule";
+  if (!__HAS_VIDEO__)
+    return (
+      <div className={`grid place-items-center text-sm ${box}`}>
+        <Fill>[[Видео — yarn video запись.mp4]]</Fill>
+      </div>
+    );
+  return (
+    <video
+      src="./video.mp4"
+      poster="./video-poster.jpg" // the picture shown before the first play
+      controls
+      preload="metadata" // only the length and size; the video itself loads on play
+      playsInline // iPhones: play in the page instead of opening full screen
+      aria-label="Видеовизитка"
+      className={`bg-black object-contain ${box}`}
+    />
   );
 }
 
