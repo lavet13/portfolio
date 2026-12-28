@@ -67,7 +67,8 @@ function WorkList({ works }: { works: Work[] }) {
   return (
     <ol className="mt-6 max-w-3xl list-decimal space-y-6 pl-6 marker:font-mono marker:text-sm marker:text-muted">
       {works.map((w) => (
-        <li key={w.slug} className="pl-2">
+        // id: the "← Библиотека" link of a work's page comes back to this item
+        <li key={w.slug} id={w.slug} className="scroll-mt-10 pl-2">
           <p>
             {w.authors}{" "}
             <Link

@@ -185,6 +185,9 @@
   .prose-ru h3 {
     @apply mt-8 mb-2 text-lg font-semibold;
   }
+  .prose-ru h4 {
+    @apply mt-6 mb-2 font-semibold;
+  }
   .prose-ru p {
     @apply my-4;
   }
@@ -193,16 +196,16 @@
   }
 
   /* the converted реферат (src/content/referat.html) */
-  .prose-ru :is(h2, h3)[id] {
+  .prose-ru :is(h2, h3, h4)[id] {
     @apply scroll-mt-16 xl:scroll-mt-10; /* below xl the sticky section bar covers the top 46px */
   }
 
   /* a heading links to itself; it keeps looking like a heading, with a "#" as the hint */
-  .prose-ru :is(h2, h3) > a {
+  .prose-ru :is(h2, h3, h4) > a {
     color: inherit;
     text-decoration: none;
   }
-  .prose-ru :is(h2, h3) > a::after {
+  .prose-ru :is(h2, h3, h4) > a::after {
     content: "#"; /* browsers without the "/ alt" syntax drop the next line and keep this one */
     content: "#" / ""; /* after the slash: the alt text; "" means screen readers skip it */
     margin-left: 0.3em;
@@ -210,12 +213,12 @@
     opacity: 0;
     transition: opacity 150ms;
   }
-  .prose-ru :is(h2, h3) > a:is(:hover, :focus-visible)::after {
+  .prose-ru :is(h2, h3, h4) > a:is(:hover, :focus-visible)::after {
     opacity: 1;
   }
   @media (hover: none) {
     /* touch screens have no hover: keep the hint faintly visible */
-    .prose-ru :is(h2, h3) > a::after {
+    .prose-ru :is(h2, h3, h4) > a::after {
       opacity: 0.5;
     }
   }
@@ -224,7 +227,7 @@
     @apply my-8;
   }
   .prose-ru figure img {
-    @apply h-auto w-full rounded-md border border-rule;
+    @apply h-auto rounded-md border border-rule; /* no w-full: a small screenshot isn't blown up */
     background: white; /* the diagrams are drawn on white; keep it in dark mode too */
   }
   .prose-ru figcaption {
@@ -247,6 +250,12 @@
   }
   .doc ul {
     @apply my-4 list-disc space-y-1 pl-6;
+  }
+  .doc li > ul {
+    @apply my-1 pl-6; /* bullets inside a numbered item: close to it, one small step in */
+  }
+  .doc pre {
+    @apply my-4 overflow-x-auto rounded-md border border-rule bg-surface p-4 text-sm; /* long lines of code scroll */
   }
   .doc table {
     @apply my-6 block overflow-x-auto text-sm; /* block: a wide table scrolls inside itself */
