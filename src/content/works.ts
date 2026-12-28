@@ -202,7 +202,7 @@ export const works: Work[] = [
     source:
       "From Microservice to Monolith: A Multivocal Literature Review // Electronics. 2024. Vol. 13, No. 8. Article 1452",
     note:
-      "Перевод с английского, с сокращениями. Лицензия оригинала: CC BY 4.0",
+      "Перевод с английского, с сокращениями: Скиндер И. П. Лицензия оригинала: CC BY 4.0",
     annotation:
       "Авторы изучают, почему некоторые компании возвращаются от микросервисов к монолиту. По 32 публикациям найдены четыре реальных случая: Istio, Amazon Prime Video, Segment и InVision. Описаны пять причин возврата, шесть аспектов, о которых нужно помнить, и мнения практиков.",
     href: "https://doi.org/10.3390/electronics13081452",
@@ -217,7 +217,7 @@ export const works: Work[] = [
     source:
       "A Systematic Mapping Study on the Modernization of Legacy Systems to Microservice Architecture // Applied System Innovation. 2025. Vol. 8, No. 4. Article 86",
     note:
-      "Перевод с английского, с сокращениями. Лицензия оригинала: CC BY 4.0",
+      "Перевод с английского, с сокращениями: Скиндер И. П. Лицензия оригинала: CC BY 4.0",
     annotation:
       "Авторы обобщают 43 исследования о переводе унаследованных систем на микросервисную архитектуру и проверяют результат на специалистах двух компаний. Итог работы — процесс модернизации из шести этапов: планирование, анализ, декомпозиция, разработка, интеграция и мониторинг.",
     href: "https://doi.org/10.3390/asi8040086",
@@ -232,7 +232,7 @@ export const works: Work[] = [
     source:
       "An Approach to Migrate a Monolith Database into Multi-Model Polyglot Persistence Based on Microservice Architecture: A Case Study for Mainframe Database // Applied Sciences. 2022. Vol. 12, No. 12. Article 6189",
     note:
-      "Перевод с английского, с сокращениями. Лицензия оригинала: CC BY 4.0",
+      "Перевод с английского, с сокращениями: Скиндер И. П. Лицензия оригинала: CC BY 4.0",
     annotation:
       "При переходе от монолита к микросервисам чаще всего обсуждают разделение кода, а не данных. Авторы предлагают подход из шести шагов, который переносит базу данных монолита в отдельный микросервис с REST API, и проверяют его на приложении для мейнфрейма.",
     href: "https://doi.org/10.3390/app12126189",
@@ -248,7 +248,7 @@ export const works: Work[] = [
     source:
       "From Monolithic Systems to Microservices: A Comparative Study of Performance // Applied Sciences. 2020. Vol. 10, No. 17. Article 5797",
     note:
-      "Перевод с английского, с сокращениями. Лицензия оригинала: CC BY 4.0",
+      "Перевод с английского, с сокращениями: Скиндер И. П. Лицензия оригинала: CC BY 4.0",
     annotation:
       "Одно и то же веб-приложение на Node.js авторы запустили в двух вариантах: как монолит на виртуальной машине и как микросервисы в контейнерах Docker. Оба варианта прошли одинаковые нагрузочные испытания на одинаковом оборудовании, а результаты сравнили с помощью математической модели.",
     href: "https://doi.org/10.3390/app10175797",
@@ -263,7 +263,7 @@ export const works: Work[] = [
     source:
       "Role-Based Access Control Model for Inter-System Cross-Domain in Multi-Domain Environment // Applied Sciences. 2022. Vol. 12, No. 24. Article 13036",
     note:
-      "Перевод с английского, с сокращениями. Лицензия оригинала: CC BY 4.0",
+      "Перевод с английского, с сокращениями: Скиндер И. П. Лицензия оригинала: CC BY 4.0",
     annotation:
       "Когда информационные системы разных подразделений объединяют в одну платформу, обычной ролевой модели доступа (RBAC) становится недостаточно. Авторы предлагают модель RBAC-IC: она делит роли на абстрактные и конкретные, а администраторов — на администраторов платформы и доменов.",
     href: "https://doi.org/10.3390/app122413036",
