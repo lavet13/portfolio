@@ -180,7 +180,7 @@
     overflow-wrap: anywhere; /* a long URL in a source list breaks instead of widening the page on phones */
   }
   .prose-ru h2 {
-    @apply mt-14 mb-4 text-xl font-semibold tracking-tight;
+    @apply mt-10 mb-3 text-xl font-semibold tracking-tight;
   }
   .prose-ru h3 {
     @apply mt-8 mb-2 text-lg font-semibold;
@@ -189,7 +189,7 @@
     @apply mt-6 mb-2 font-semibold;
   }
   .prose-ru p {
-    @apply my-4;
+    @apply my-2;
   }
   .prose-ru a {
     color: var(--stamp);
@@ -246,10 +246,10 @@
   }
   /* lists and tables (preflight removes list markers) */
   .doc ol:not(.sources) {
-    @apply my-4 list-decimal space-y-1 pl-6;
+    @apply my-2 list-decimal space-y-1 pl-[1.25cm];
   }
   .doc ul {
-    @apply my-4 list-disc space-y-1 pl-6;
+    @apply my-2 list-disc space-y-1 pl-[1.25cm];
   }
   .doc li > ul {
     @apply my-1 pl-6; /* bullets inside a numbered item: close to it, one small step in */
