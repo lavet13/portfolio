@@ -108,6 +108,68 @@ function sentenceCase(text: string): string {
 }
 
 /**
+ * Every text starts at <h2>, whatever level its document starts with: an article whose top
+ * headings are "Heading 2" (<h3>) looks the same as one that uses "Heading 1".
+ */
+function withTopLevelH2(html: string): string {
+  const levels = [...html.matchAll(/<h([2-6])>/g)].map((m) => Number(m[1]));
+  const shift = Math.min(...levels) - 2; // no headings: Infinity, and nothing to replace below
+  return html.replace(
+    /<(\/?)h([2-6])>/g,
+    (_match, slash: string, level: string) => `<${slash}h${Number(level) - shift}>`,
+  );
+}
+
+/** Titles every paper has. Some documents type them as plain or bold text, not as headings. */
+const SECTION_TITLE =
+  /^(введение|заключение|выводы|список (использованных источников|использованной литературы|литературы|источников))[.:]?$/i;
+
+/**
+ * Turns the paragraphs that only LOOK like headings into real ones: a known section title, or
+ * a short line that is bold from start to end. Tables are skipped: a bold cell isn't a heading.
+ */
+function withTypedHeadings(html: string): string {
+  // under real headings a bold line is a subsection; without any, it is a section itself
+  const bold = /<h2>/.test(html) ? "h3" : "h2";
+  return html.replace(
+    /<table>[\s\S]*?<\/table>|<p>(.*?)<\/p>/g,
+    (block, inner: string | undefined) => {
+      if (inner === undefined || inner.includes("<img")) return block; // a table or a picture
+      const text = textOf(inner);
+      if (SECTION_TITLE.test(text)) return `<h2>${text}</h2>`;
+      const isBold = /^<strong>[^<]*<\/strong>$/.test(inner);
+      // ^letter or digit: «Сравнение …» in quotes is a table's name, not a section
+      if (isBold && text.length < 120 && /^[\p{L}\d]/u.test(text))
+        return `<${bold}>${text}</${bold}>`;
+      return block;
+    },
+  );
+}
+
+/**
+ * Word ends a numbered list where bullets begin, so "1. …" with its bullets, then "2. …" come
+ * out as separate lists, each starting at 1. This puts the bullets inside their item and joins
+ * the numbered lists back into one.
+ */
+function withJoinedLists(html: string): string {
+  return html
+    .replace(/<\/li><\/ol>(<ul>(?:<li>[^<]*<\/li>)+<\/ul>)/g, "$1</li></ol>")
+    .replace(/(<\/ul><\/li>)<\/ol><ol>/g, "$1");
+}
+
+/** Makes the addresses typed as plain text clickable; existing links and tags stay as they are. */
+function withLinks(html: string): string {
+  return html.replace(
+    /<a\b[\s\S]*?<\/a>|<[^>]+>|https?:\/\/[^\s<]+/g,
+    (match) => {
+      if (match.startsWith("<")) return match;
+      const url = match.replace(/[).,;:]+$/, ""); // "(… https://site.ru)." - not part of the address
+      return `<a href="${url}">${url}</a>${match.slice(url.length)}`;
+    },
+  );
+}
+
+/**
  * INPUT: <h2>ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ</h2>
  * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
  * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
@@ -121,7 +183,7 @@ function withHeadingIds(html: string, page: string): string {
   return html.replace(
     /<(h[2-6])>(.*?)<\/\1>/g,
     (_match, tag: string, inner: string) => {
-      const text = sentenceCase(textOf(inner));
+      const text = sentenceCase(textOf(inner)).replace(/[.:]$/, ""); // "Рекомендации:"
       const base = slugify(text);
       const count = (used.get(base) ?? 0) + 1; // ?? 0: a Map returns undefined for an unseen key
       used.set(base, count);
@@ -222,20 +284,30 @@ export async function convertDocx({
     { styleMap, convertImage },
   );
 
-  const text = startAt(withHeadingIds(raw, page), from);
+  // the printed document's front matter goes first, so its bold lines never become headings
+  const body = withTypedHeadings(withTopLevelH2(startAt(raw, from)));
+  const text = withJoinedLists(withHeadingIds(body, page));
   const html = (dropEnglish ? withoutEnglishTail(text) : text)
-    // an image paragraph followed by its "Рисунок N — …" caption → <figure> + <figcaption>;
-    // the caption is also the alt text (the docx's own alt text is the diagram's Graphviz source)
+    // a bold picture is still just a picture; a caption typed in the picture's own paragraph
+    // moves to the next one, where the rule below expects it
+    .replace(/<strong>(<img [^>]*>)<\/strong>/g, "$1")
+    .replace(/<p>(<img [^>]*>)(Рис(?:унок|\.)[^<]*)<\/p>/g, "<p>$1</p><p>$2</p>")
+    // image paragraphs (one or several in a row) followed by their "Рисунок N — …" or "Рис. N."
+    // caption → <figure> + <figcaption>; the caption is also the alt text (the docx's own alt
+    // text is the diagram's Graphviz source)
     .replace(
-      /<p><img [^>]*src="([^"]+)"[^>]*><\/p><p(?: class="caption")?>(Рисунок[^<]*)<\/p>/g,
-      (_match, src: string, caption: string) => {
-        // width/height: a lazy image is 0 px tall until it loads; with its size known, the browser
-        // reserves the space up front, so a jump to a heading below it doesn't land short
-        const size = figureSizes.get(src);
-        const dims = size
-          ? ` width="${size.width}" height="${size.height}"`
-          : "";
-        return `<figure><img src="${src}"${dims} alt="${caption}" loading="lazy" /><figcaption>${caption}</figcaption></figure>`;
+      /((?:<p><img [^>]*><\/p>)+)<p(?: class="caption")?>(?:<a id="[^"]*"><\/a>)?(Рис(?:унок|\.)[^<]*)<\/p>/g,
+      (_match, images: string, caption: string) => {
+        const imgs = [...images.matchAll(/src="([^"]+)"/g)].map(([, src]) => {
+          // width/height: a lazy image is 0 px tall until it loads; with its size known, the
+          // browser reserves the space up front, so a jump to a heading below it doesn't land short
+          const size = figureSizes.get(src);
+          const dims = size
+            ? ` width="${size.width}" height="${size.height}"`
+            : "";
+          return `<img src="${src}"${dims} alt="${caption}" loading="lazy" />`;
+        });
+        return `<figure>${imgs.join("")}<figcaption>${caption}</figcaption></figure>`;
       },
     )
     // a figure without a "Рисунок" caption still gets its size and lazy loading
@@ -254,7 +326,7 @@ export async function convertDocx({
     .replace(/<li>\d+\.\s*/g, "<li>");
 
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, html);
+  await writeFile(output, withLinks(html));
 
   // mammoth reports what it couldn't map (unknown styles, unsupported elements)
   for (const m of messages) console.warn(`${input}: ${m.type}: ${m.message}`);
