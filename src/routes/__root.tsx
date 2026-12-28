@@ -33,7 +33,14 @@ function RootComponent() {
         {/* the portal wants the author's facts at the top of every page, not only the home page */}
         <PersonHeader />
 
-        <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[13rem_1fr] md:pt-12">
+        {/* id: where a new page opens once the header is scrolled away (lib/open-below-header.ts).
+            md:pt-10 = the nav's sticky top-10, so the nav stays in the same place then.
+            min-h-dvh: a short page can be scrolled that far too; content-start: without it the
+            grid would spread its rows over that height */}
+        <div
+          id="content"
+          className="mx-auto grid min-h-dvh max-w-6xl content-start gap-x-16 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[13rem_1fr] md:pt-10"
+        >
           <aside className="min-w-0 md:sticky md:top-10 md:self-start">
             <EndpointNav />
           </aside>

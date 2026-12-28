@@ -86,8 +86,10 @@ export const measuredRows: MeasuredRow[] = [
 /** "в норме" or "не в норме", the status column's text. */
 export const status = (ok: boolean) => (ok ? "в норме" : "не в норме");
 
-/** The build date as the page shows it, e.g. "23.12.2026". */
+/** The build's date and time as the page shows them, e.g. "23.12.2026, 14:05 МСК". */
 export const builtOn = (m: Measurements) =>
-  new Date(m.builtAt).toLocaleDateString("ru-RU", {
-    timeZone: "Europe/Moscow",
-  });
+  `${new Date(m.builtAt).toLocaleString("ru-RU", {
+    dateStyle: "short",
+    timeStyle: "short", // hours and minutes, no seconds
+    timeZone: "Europe/Moscow", // the build server's own clock is in UTC
+  })} МСК`;
