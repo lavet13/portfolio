@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { makeRouter } from "./router.ts";
+import { openBelowHeader } from "./lib/open-below-header.ts";
 import "./index.css";
 
 const basepath = import.meta.env.DEV
@@ -23,6 +24,7 @@ if (location.pathname.endsWith("/index.html")) {
 }
 
 const router = makeRouter({ basepath });
+openBelowHeader(router);
 
 const App = (
   <StrictMode>

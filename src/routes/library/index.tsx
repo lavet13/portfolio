@@ -74,7 +74,8 @@ function WorkList({ works }: { works: Work[] }) {
             <Link
               to="/library/$slug/"
               params={{ slug: w.slug }}
-              preload="intent" // hover, focus or touch: load the text before the click
+              preload="viewport" // on screen: load the text before the click
+              preloadDelay={200} // ms; a title that only flies past while scrolling isn't loaded
               className="text-stamp"
             >
               {w.title}
