@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { headFor, pages } from "../../content/site";
+import { fullVideoUrl, headFor, pages } from "../../content/site";
 import { projects } from "../../content/projects";
 import { hobby } from "../../content/hobby";
 import { Fill } from "../../components/fill";
@@ -194,6 +194,16 @@ function SiteMeasurements() {
           </tbody>
         </table>
       </div>
+      {__HAS_VIDEO__ && (
+        <p className="mt-4 text-sm text-muted">
+          В таблице — копия видео, которая входит в сайт. Видео в полном
+          качестве на главной странице загружается из{" "}
+          <a href={fullVideoUrl} className="text-stamp hover:underline">
+            репозитория на GitHub
+          </a>{" "}
+          и в объём сайта не входит.
+        </p>
+      )}
     </section>
   );
 }

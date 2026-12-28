@@ -25,6 +25,15 @@ export const person = {
   github: "https://github.com/lavet13",
 };
 
+/**
+ * The home page's video in full quality. It lives in this repository (media/, which the build
+ * doesn't copy to dist/) and plays straight from GitHub, so the site itself stays under the
+ * оценочный лист's 3500 KB. When GitHub can't be reached, the page plays the small copy that
+ * is part of the site: public/video.mp4.
+ */
+export const fullVideoUrl =
+  "https://raw.githubusercontent.com/lavet13/portfolio/main/media/video.mp4";
+
 export const fullName = `${person.lastName} ${person.firstName} ${person.patronymic}`;
 const shortName = `${person.firstName} ${person.lastName}`;
 

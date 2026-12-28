@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Fill } from "../components/fill";
-import { headFor, person } from "../content/site";
+import { fullVideoUrl, headFor, person } from "../content/site";
 import { about } from "../content/about";
 import { resume } from "../content/resume";
 import type { ReactNode } from "react";
@@ -85,14 +85,17 @@ function IntroVideo() {
     );
   return (
     <video
-      src="./video.mp4"
       poster="./video-poster.jpg" // the picture shown before the first play
       controls
       preload="metadata" // only the length and size; the video itself loads on play
       playsInline // iPhones: play in the page instead of opening full screen
       aria-label="Видеовизитка"
       className={`bg-black object-contain ${box}`}
-    />
+    >
+      {/* the browser plays the first source that works: GitHub's, or else the site's own */}
+      <source src={fullVideoUrl} type="video/mp4" />
+      <source src="./video.mp4" type="video/mp4" />
+    </video>
   );
 }
 
