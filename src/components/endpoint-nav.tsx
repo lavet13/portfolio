@@ -5,7 +5,7 @@ import { pageOrder, pages, type PagePath } from "../content/site";
 import { cn } from "../lib/utils";
 
 /**
- * Site navigation styled as an API's endpoint list. The active item's accent bar
+ * Site navigation: the list of sections. The active item's accent bar
  * carries view-transition-name "active-endpoint", so during a navigation the
  * browser slides it from the old item to the new one. Without JS (or View
  * Transitions) it is a plain list with the active item highlighted.
@@ -35,9 +35,6 @@ export function EndpointNav() {
       >
         {/* renders a <button> with aria-expanded, aria-controls and data-state="open|closed" */}
         <Collapsible.Trigger className="group flex w-full items-baseline gap-3 rounded-md bg-surface px-3 py-2 text-left ring-1 ring-rule">
-          <span className="font-mono text-sm text-muted">
-            {current ? pages[current].endpoint : "/?"}
-          </span>
           <span className="text-sm text-ink">
             {current ? pages[current].label : "Разделы"}
           </span>
@@ -67,7 +64,7 @@ export function EndpointNav() {
 }
 
 /**
- * The six endpoints as a column. The active item's accent bar carries
+ * The sections as a column. The active item's accent bar carries
  * view-transition-name "active-endpoint", so on navigation the browser slides it
  * to the new item. onNavigate lets the phone disclosure close after a tap.
  */
@@ -92,7 +89,7 @@ function EndpointList({ onNavigate }: { onNavigate?: () => void }) {
             // (a work's page /library/<slug>/ keeps «Научные труды» highlighted)
             activeOptions={{ exact: path === "/" }}
             onClick={(e) => handleClick(e, path)}
-            className="group relative grid grid-cols-[5.25rem_1fr] items-baseline gap-3 rounded-md px-3 py-2 no-underline"
+            className="group relative block rounded-md px-3 py-2 no-underline"
           >
             {({ isActive }) => (
               <>
@@ -105,9 +102,6 @@ function EndpointList({ onNavigate }: { onNavigate?: () => void }) {
                     <span className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-stamp [view-transition-name:active-endpoint]" />
                   </>
                 )}
-                <span className="relative font-mono text-sm text-muted group-hover:text-ink">
-                  {pages[path].endpoint}
-                </span>
                 <span
                   className={cn(
                     "relative text-sm",
