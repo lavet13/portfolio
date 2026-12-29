@@ -1,10 +1,19 @@
 import type { Master } from "./master.ts";
 
-/** The hobby part of the /ind/ page: src/content/hobby.ts fills it in. */
-export type Hobby = {
+/** One hobby on the /ind/ page: a heading, the text, and what goes under it. */
+export type HobbySection = {
   heading: string;
   /** One string per paragraph. */
   text: string[];
+  /** A row of colour samples under the text: the colour's job and its value, "#062625". */
+  colors?: { name: string; value: string }[];
+  /** «Подробнее»: the sites of what the text mentions. */
+  links?: { title: string; href: string }[];
+};
+
+/** The /ind/ page: src/content/hobby.ts fills it in. */
+export type Hobby = {
+  sections: HobbySection[];
   /** «Мои увлечения»: all of them in one sentence. */
   interests: string;
   /** Masters of past years with a similar hobby; the оценочный лист asks for five. */
