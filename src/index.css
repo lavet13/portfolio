@@ -292,7 +292,10 @@
     cursor: zoom-in; /* a click opens it full screen (ImageViewer) */
   }
   .prose-ru ol.sources {
-    @apply list-decimal space-y-2 pl-[1.25cm] text-sm;
+    @apply list-decimal space-y-2 pl-[0.6cm] text-sm;
+  }
+  .prose-ru ol.sources li {
+    @apply pl-3
   }
   /* a citation "[3]" and its source link to each other: stop a third of the way down the
      screen, clear of the sticky bar and with some of the text around it */
