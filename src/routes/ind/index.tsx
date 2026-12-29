@@ -3,13 +3,14 @@ import { Fill } from "../../components/fill";
 import { MasterList } from "../../components/master-list";
 import { hobby } from "../../content/hobby";
 import { headFor, pages } from "../../content/site";
+import type { HobbySection } from "../../lib/hobby";
 
 export const Route = createFileRoute("/ind/")({
   head: () => headFor("/ind/"),
   component: IndividualPage,
 });
 
-/** The author's hobby and the masters of past years who share it (src/content/hobby.ts). */
+/** The author's hobbies and the masters of past years who share them (src/content/hobby.ts). */
 function IndividualPage() {
   return (
     <>
@@ -17,16 +18,9 @@ function IndividualPage() {
         {pages["/ind/"].label}
       </h1>
 
-      <section className="mt-12 max-w-3xl">
-        <h2 className="text-xl font-semibold">
-          <Fill>{hobby.heading}</Fill>
-        </h2>
-        {hobby.text.map((paragraph) => (
-          <p key={paragraph} className="mt-4 indent-[1.25cm]">
-            <Fill>{paragraph}</Fill>
-          </p>
-        ))}
-      </section>
+      {hobby.sections.map((section) => (
+        <HobbyText key={section.heading} section={section} />
+      ))}
 
       <section className="mt-16 max-w-3xl">
         <h2 className="text-xl font-semibold">Мои увлечения</h2>
@@ -42,5 +36,54 @@ function IndividualPage() {
         <MasterList masters={hobby.masters} />
       </section>
     </>
+  );
+}
+
+/** One hobby: the heading, its paragraphs, then the colour samples and links when it has them. */
+function HobbyText({ section }: { section: HobbySection }) {
+  return (
+    <section className="mt-16 max-w-3xl">
+      <h2 className="text-xl font-semibold">
+        <Fill>{section.heading}</Fill>
+      </h2>
+      {section.text.map((paragraph) => (
+        <p key={paragraph} className="mt-4 indent-[1.25cm]">
+          <Fill>{paragraph}</Fill>
+        </p>
+      ))}
+
+      {section.colors && (
+        <ul className="mt-6 grid grid-cols-2 gap-4 text-left text-sm sm:grid-cols-3">
+          {section.colors.map((color) => (
+            <li key={color.value} className="flex items-center gap-3">
+              {/* the colour comes from the data, so it is a style and not a Tailwind class */}
+              <span
+                className="size-10 shrink-0 rounded-md ring-1 ring-rule"
+                style={{ backgroundColor: color.value }}
+              />
+              <span>
+                {color.name}
+                <br />
+                <code className="text-muted">{color.value}</code>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {section.links && (
+        <p className="mt-4 text-left text-sm text-muted">
+          Подробнее:{" "}
+          {section.links.map((link, i) => (
+            <span key={link.href}>
+              {i > 0 && ", "}
+              <a href={link.href} className="text-stamp">
+                {link.title}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
+    </section>
   );
 }
