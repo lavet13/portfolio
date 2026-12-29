@@ -4,6 +4,8 @@ import { MasterList } from "../../components/master-list";
 import { hobby } from "../../content/hobby";
 import { headFor, pages } from "../../content/site";
 import type { HobbySection } from "../../lib/hobby";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
 
 export const Route = createFileRoute("/ind/")({
   head: () => headFor("/ind/"),
@@ -12,6 +14,8 @@ export const Route = createFileRoute("/ind/")({
 
 /** The author's hobbies and the masters of past years who share them (src/content/hobby.ts). */
 function IndividualPage() {
+  const [viewed, setViewed] = useState<ViewedImage | null>(null);
+
   return (
     <>
       <h1 className="text-2xl font-bold tracking-tight wrap-break-word sm:text-3xl">
@@ -19,7 +23,7 @@ function IndividualPage() {
       </h1>
 
       {hobby.sections.map((section) => (
-        <HobbyText key={section.heading} section={section} />
+        <HobbyText key={section.heading} section={section} onView={setViewed} />
       ))}
 
       <section className="mt-16 max-w-3xl">
@@ -35,12 +39,20 @@ function IndividualPage() {
         </h2>
         <MasterList masters={hobby.masters} />
       </section>
+
+      <ImageViewer image={viewed} onClose={() => setViewed(null)} />
     </>
   );
 }
 
 /** One hobby: the heading, its paragraphs, then its colour samples, photos and links, if any. */
-function HobbyText({ section }: { section: HobbySection }) {
+function HobbyText({
+  section,
+  onView,
+}: {
+  section: HobbySection;
+  onView: Dispatch<SetStateAction<ViewedImage | null>>;
+}) {
   return (
     <section className="mt-16 max-w-3xl">
       <h2 className="text-xl font-semibold">
@@ -73,14 +85,20 @@ function HobbyText({ section }: { section: HobbySection }) {
 
       {section.photos?.map((photo) => (
         <figure key={photo.src} className="mt-6">
-          <img
-            src={photo.src}
-            width={photo.width}
-            height={photo.height}
-            alt={photo.alt}
-            loading="lazy"
-            className="h-auto rounded-lg ring-1 ring-rule"
-          />
+          <button
+            className="block cursor-zoom-in rounded-lg"
+            type="button"
+            onClick={() => onView(photo)}
+          >
+            <img
+              src={photo.src}
+              width={photo.width}
+              height={photo.height}
+              alt={photo.alt}
+              loading="lazy"
+              className="h-auto rounded-lg ring-1 ring-rule"
+            />
+          </button>
           <figcaption className="mt-2 text-sm text-muted">
             {photo.caption}
           </figcaption>
