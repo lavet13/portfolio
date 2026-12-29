@@ -12,7 +12,7 @@ const departmentUrl = "https://kek.fist.donntu.ru/";
  */
 export function PersonHeader() {
   return (
-    <div className="mx-auto flex max-w-6xl gap-5 border-b border-rule px-5 pt-2 pb-6 text-sm sm:gap-6">
+    <div className="mx-auto flex flex-col min-[25rem]:flex-row max-w-6xl gap-5 border-b border-rule px-5 pt-2 pb-6 text-sm sm:gap-6">
       {__HAS_PHOTO__ ? (
         // shown at 96×128 on phones, 120×160 from sm, 150×200 from lg; the three files from
         // scripts/photo.ts let the browser pick the smallest one that is still sharp there
