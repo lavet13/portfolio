@@ -1,6 +1,7 @@
 import { HeadContent, Outlet, createRootRoute } from "@tanstack/react-router";
 import { EndpointNav } from "../components/endpoint-nav";
 import { RequestLine } from "../components/request-line";
+import { SiteMeasurements } from "../components/site-measurements";
 import { ThemeToggle } from "../components/theme-toggle";
 import { headFor, person } from "../content/site";
 import { GoUp } from "../components/go-up";
@@ -55,6 +56,10 @@ function RootComponent() {
             </div>
           </main>
         </div>
+
+        <footer className="mx-auto max-w-6xl border-t border-rule px-5 py-8 text-sm text-muted">
+          <SiteMeasurements />
+        </footer>
       </div>
     </>
   );

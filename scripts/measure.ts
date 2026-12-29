@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -9,7 +9,8 @@ import {
 
 /**
  * Measures the built site against the оценочный лист (sizes of the site, photos and video;
- * the реферат's characters and sources) and prints them at the end of the build.
+ * the реферат's characters and sources), writes the numbers to dist/measurements.json
+ * for the «Параметры сайта» dialog, and prints them at the end of the build.
  * Runs after prerender.mjs, when dist/ is complete.
  *
  * Usage: node scripts/measure.ts
@@ -81,6 +82,9 @@ const measurements: Measurements = {
   referatChars: referat.chars,
   referatSources: referat.sources,
 };
+
+// the total was counted before this file existed; the file itself is about 0.2 KB
+await writeFile(join(DIST, "measurements.json"), JSON.stringify(measurements));
 
 for (const row of measuredRows) {
   console.log(
