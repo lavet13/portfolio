@@ -65,7 +65,6 @@ export const works: Work[] = [
       "Архитектура системы онлайн-бронирования автобусных билетов на основе code-first подхода (GraphQL, Pothos, Prisma)",
     source:
       "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2026.",
-    href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/nir-2026.docx",
     docx: "nir-2026.docx",
     from: "ВВЕДЕНИЕ",
   },
@@ -77,7 +76,6 @@ export const works: Work[] = [
       "Управление жизненным циклом разработки SaaS-платформы для управления производством чулочно-носочных изделий",
     source:
       "Отчёт по производственной практике (проектно-технологическая работа) / руководитель В. В. Романюк. — Донецк : ДонНТУ, 2026.",
-    href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/ptr-2026.docx",
     docx: "ptr-2026.docx",
     from: "ВВЕДЕНИЕ",
   },
@@ -89,7 +87,6 @@ export const works: Work[] = [
       "Сравнительный анализ graphql-tools и Pothos с плагинами Prisma и Relay при использовании GraphQL Yoga и Relay Modern (на основе реальных бенчмарков 2025 года)",
     source:
       "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2025.",
-    href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/nir-2025.docx",
     articleEdn: "EJXEYG",
     docx: "nir-2025.docx",
     from: "ВВЕДЕНИЕ",
@@ -101,7 +98,6 @@ export const works: Work[] = [
     title: "Техническое сравнение GraphQL и REST",
     source:
       "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2024.",
-    href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/nir-2024.docx",
     docx: "nir-2024.docx",
     from: "ВВЕДЕНИЕ",
   },
@@ -113,7 +109,6 @@ export const works: Work[] = [
       "Моделирование и оптимизация бизнес-процессов на примере предприятия «ТатНефть»",
     source:
       "Отчёт по производственной практике (технологическая практика) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2024.",
-    href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/practice-2024.docx",
     docx: "practice-2024.docx",
     from: "ВВЕДЕНИЕ",
   },
