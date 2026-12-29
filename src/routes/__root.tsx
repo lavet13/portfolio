@@ -2,7 +2,6 @@ import { HeadContent, Outlet, createRootRoute } from "@tanstack/react-router";
 import { EndpointNav } from "../components/endpoint-nav";
 import { RequestLine } from "../components/request-line";
 import { ThemeToggle } from "../components/theme-toggle";
-import { resume } from "../content/resume";
 import { headFor, person } from "../content/site";
 import { GoUp } from "../components/go-up";
 import { PersonHeader } from "../components/person-header";
@@ -14,7 +13,6 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const email = resume.contacts.find((c) => c.href?.startsWith("mailto:"));
   return (
     <>
       <HeadContent />
@@ -57,18 +55,6 @@ function RootComponent() {
             </div>
           </main>
         </div>
-
-        <footer className="mx-auto max-w-6xl border-t border-rule px-5 py-8 text-sm text-muted">
-          {person.university}
-          {email?.href && (
-            <>
-              {" · "}
-              <a href={email.href} className="hover:text-ink">
-                {email.value}
-              </a>
-            </>
-          )}
-        </footer>
       </div>
     </>
   );
