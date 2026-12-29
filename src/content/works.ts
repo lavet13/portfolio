@@ -1,8 +1,8 @@
 import type { Work } from "../lib/work.ts";
 
 /**
- * The works on /library/ that have a full-text page: the student's own articles and practice
- * reports, and the supervisor's publications. Each one's .docx is in src/content/works/.
+ * The works on /library/ that have a full-text page: the student's own articles, the
+ * supervisor's publications, articles on the thesis topic and translations. Each one's .docx is in src/content/works/.
  * Only a type import here: Node reads this file as it is when it converts the works
  * (scripts/works.ts), and drops `import type` without loading anything.
  */
@@ -56,61 +56,6 @@ export const works: Work[] = [
       "В работе рассматривается применение Redis как высокопроизводительного решения для кэширования данных и управления сессиями в современных веб-приложениях. Анализируются принципы работы Redis, его архитектура, основные сценарии использования, а также преимущества и ограничения внедрения в реальных проектах.",
     docx: "redis.docx",
     from: "Аннотация:",
-  },
-  {
-    slug: "nir-2026",
-    kind: "report",
-    authors: "Скиндер И. П.",
-    title:
-      "Архитектура системы онлайн-бронирования автобусных билетов на основе code-first подхода (GraphQL, Pothos, Prisma)",
-    source:
-      "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2026.",
-    docx: "nir-2026.docx",
-    from: "ВВЕДЕНИЕ",
-  },
-  {
-    slug: "ptr-2026",
-    kind: "report",
-    authors: "Скиндер И. П.",
-    title:
-      "Управление жизненным циклом разработки SaaS-платформы для управления производством чулочно-носочных изделий",
-    source:
-      "Отчёт по производственной практике (проектно-технологическая работа) / руководитель В. В. Романюк. — Донецк : ДонНТУ, 2026.",
-    docx: "ptr-2026.docx",
-    from: "ВВЕДЕНИЕ",
-  },
-  {
-    slug: "nir-2025",
-    kind: "report",
-    authors: "Скиндер И. П.",
-    title:
-      "Сравнительный анализ graphql-tools и Pothos с плагинами Prisma и Relay при использовании GraphQL Yoga и Relay Modern (на основе реальных бенчмарков 2025 года)",
-    source:
-      "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2025.",
-    articleEdn: "EJXEYG",
-    docx: "nir-2025.docx",
-    from: "ВВЕДЕНИЕ",
-  },
-  {
-    slug: "nir-2024",
-    kind: "report",
-    authors: "Скиндер И. П.",
-    title: "Техническое сравнение GraphQL и REST",
-    source:
-      "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2024.",
-    docx: "nir-2024.docx",
-    from: "ВВЕДЕНИЕ",
-  },
-  {
-    slug: "practice-2024",
-    kind: "report",
-    authors: "Скиндер И. П.",
-    title:
-      "Моделирование и оптимизация бизнес-процессов на примере предприятия «ТатНефть»",
-    source:
-      "Отчёт по производственной практике (технологическая практика) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2024.",
-    docx: "practice-2024.docx",
-    from: "ВВЕДЕНИЕ",
   },
   {
     slug: "sup-pwa-2024",
