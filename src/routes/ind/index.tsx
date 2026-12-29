@@ -14,7 +14,7 @@ export const Route = createFileRoute("/ind/")({
 function IndividualPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold tracking-tight hyphens-auto wrap-break-word sm:text-3xl">
+      <h1 className="text-2xl font-bold tracking-tight wrap-break-word sm:text-3xl">
         {pages["/ind/"].label}
       </h1>
 

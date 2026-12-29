@@ -74,6 +74,37 @@ const styleMap = [
   "highlight => mark"
 ];
 
+/** Fonts that mean "this is code"; the styleMap turns the style "Code" into <pre>. */
+const CODE_FONT = /^(courier|consolas|cascadia|menlo|jetbrains)/i;
+
+/** What this script needs to know about a piece of the document mammoth has read. */
+type DocNode = {
+  type: string; // "document", "paragraph", "run" (a piece of text with one look), "text"…
+  children?: DocNode[];
+  font?: string | null;
+  styleName?: string | null;
+};
+
+/**
+ * Some documents type code as ordinary paragraphs in Courier New, without the "Code" style.
+ * Every paragraph whose whole text is in such a font gets that style, as if it had been chosen
+ * in Word. Mammoth calls this once with the document, before it makes the HTML.
+ */
+function withCodeStyle(node: DocNode): DocNode {
+  if (node.type === "paragraph") {
+    const runs = (node.children ?? []).filter(
+      (child) => child.type === "run" && child.children?.length, // an empty run has no text
+    );
+    const isCode =
+      runs.length > 0 && runs.every((run) => CODE_FONT.test(run.font ?? ""));
+    return isCode ? { ...node, styleName: "Code" } : node;
+  }
+  // the document, a table, a cell: look inside
+  return node.children
+    ? { ...node, children: node.children.map(withCodeStyle) }
+    : node;
+}
+
 /** Plain text of an HTML fragment: it removes tags only; the text between them stays.
  * Examples:
  * "<strong>3.1 Обзор <a id="x"></a>международных</strong> источников " ->
@@ -359,7 +390,7 @@ export async function convertDocx({
 
   const { value: raw, messages } = await mammoth.convertToHtml(
     { path: input },
-    { styleMap, convertImage },
+    { styleMap, convertImage, transformDocument: withCodeStyle },
   );
 
   // the printed document's front matter goes first, so its bold lines never become headings
