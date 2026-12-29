@@ -124,6 +124,7 @@ function AbstractPage() {
     if (url.pathname !== location.pathname || !url.hash) return; // another page: the browser's job
     e.preventDefault();
     const id = decodeURIComponent(url.hash.slice(1)); // "#3-2-%D0%BE…" → "3-2-обзор…"
+    if (/^(source|cite)-/.test(id)) flash(id);
     if (url.hash === location.hash) {
       // already in the address bar: navigating to the same URL makes the router reload the
       // page, with the whole-page transition, ignoring viewTransition: false. Just scroll.
@@ -194,6 +195,17 @@ function Placeholder() {
         руководителя после указанной даты.
       </p>
     </>
+  );
+}
+
+/** Tints a source or a citation for a moment, so it's clear which one the link meant. */
+function flash(id: string) {
+  document.getElementById(id)?.animate(
+    [
+      { background: "color-mix(in oklab, var(--stamp) 35%, transparent)" },
+      { background: "transparent" },
+    ],
+    { duration: 3500, easing: "ease-in" },
   );
 }
 

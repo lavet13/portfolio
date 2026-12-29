@@ -279,6 +279,12 @@
   .prose-ru ol.sources {
     @apply list-decimal space-y-2 pl-[1.25cm] text-sm;
   }
+  /* a citation "[3]" and its source link to each other: stop a third of the way down the
+     screen, clear of the sticky bar and with some of the text around it */
+  .doc [id^="cite-"],
+  .doc [id^="source-"] {
+    scroll-margin-top: 30dvh;
+  }
   .prose-ru ol.sources a {
     overflow-wrap: anywhere; /* long URLs wrap instead of widening the page on phones */
   }
