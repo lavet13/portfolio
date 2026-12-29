@@ -40,7 +40,7 @@ export type Work = {
 /**
  * The address of the original: the work's own `href`, or its eLIBRARY record, whose address
  * is the EDN code itself: "EDN RZYZBG" -> https://elibrary.ru/rzyzbg.
- * undefined for a work with neither (an unpublished article).
+ * undefined for a work with neither (a report, an unpublished article).
  */
 export function originalUrl(work: Work): string | undefined {
   if (work.href) return work.href;
