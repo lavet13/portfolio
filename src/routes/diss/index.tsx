@@ -284,7 +284,11 @@ function Contents({
   }, [bar, placed]);
 
   return (
-    <nav aria-label="Содержание" className={className}>
+    // text-left: the column is too narrow for justified text
+    <nav
+      aria-label="Содержание"
+      className={cn("text-left hyphens-auto", className)}
+    >
       <p className="mb-3 hidden text-sm font-semibold xl:block">Содержание</p>
       {/* relative: the bar's position and the links' offsetTop are both measured from here */}
       <div ref={list} className="relative">
