@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
 import { headFor, pages, person } from "../../content/site";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
@@ -6,6 +6,7 @@ import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
 import { ReadabilityNote } from "../../components/readability-note";
 import { imageFromClick } from "../../lib/image-from-click";
+import { useSectionLinks } from "../../lib/section-links";
 import { readabilityOf } from "../../lib/readability";
 import { cn } from "../../lib/utils";
 
@@ -101,42 +102,14 @@ const contents: Entry[] = referat
     }));
 
 function AbstractPage() {
-  const navigate = useNavigate();
+  const followLink = useSectionLinks(); // the contents list, the headings, "[3]"
   const active = useActiveHeading(contents);
   const [viewed, setViewed] = useState<ViewedImage | null>(null);
 
-  /**
-   * Every link to a section of this page (the contents list, the headings) is a plain <a>.
-   * Left to the browser, a click changes the hash on its own and the router answers with a
-   * whole-page transition. A plain click on such a link goes through the router instead.
-   */
   function handleClick(e: MouseEvent<HTMLDivElement>) {
-    const plainClick =
-      e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
     const image = imageFromClick(e.target);
-    if (image) {
-      setViewed(image);
-      return;
-    }
-    const link = e.target instanceof Element ? e.target.closest("a") : null;
-    if (!plainClick || !link) return;
-    const url = new URL(link.href); // .href: the full URL, already resolved against <base>
-    if (url.pathname !== location.pathname || !url.hash) return; // another page: the browser's job
-    e.preventDefault();
-    const id = decodeURIComponent(url.hash.slice(1)); // "#3-2-%D0%BE…" → "3-2-обзор…"
-    if (/^(source|cite)-/.test(id)) flash(id);
-    if (url.hash === location.hash) {
-      // already in the address bar: navigating to the same URL makes the router reload the
-      // page, with the whole-page transition, ignoring viewTransition: false. Just scroll.
-      document.getElementById(id)?.scrollIntoView(scrollOptions());
-      return;
-    }
-    void navigate({
-      to: "/diss/",
-      hash: id,
-      viewTransition: false, // a jump within the page shouldn't fade the whole page
-      hashScrollIntoView: scrollOptions(),
-    });
+    if (image) setViewed(image);
+    else followLink(e);
   }
 
   return (
@@ -196,23 +169,6 @@ function Placeholder() {
       </p>
     </>
   );
-}
-
-/** Tints a source or a citation for a moment, so it's clear which one the link meant. */
-function flash(id: string) {
-  document.getElementById(id)?.animate(
-    [
-      { background: "color-mix(in oklab, var(--stamp) 35%, transparent)" },
-      { background: "transparent" },
-    ],
-    { duration: 3500, easing: "ease-in" },
-  );
-}
-
-/** Smooth scrolling for jumps within the page, unless the system asks for less motion. */
-function scrollOptions(): ScrollIntoViewOptions {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return { behavior: reduce ? "instant" : "smooth", block: "start" };
 }
 
 /**
