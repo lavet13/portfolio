@@ -39,7 +39,7 @@ function IndividualPage() {
   );
 }
 
-/** One hobby: the heading, its paragraphs, then the colour samples and links when it has them. */
+/** One hobby: the heading, its paragraphs, then its colour samples, photos and links, if any. */
 function HobbyText({ section }: { section: HobbySection }) {
   return (
     <section className="mt-16 max-w-3xl">
@@ -70,6 +70,22 @@ function HobbyText({ section }: { section: HobbySection }) {
           ))}
         </ul>
       )}
+
+      {section.photos?.map((photo) => (
+        <figure key={photo.src} className="mt-6">
+          <img
+            src={photo.src}
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
+            loading="lazy"
+            className="h-auto rounded-lg ring-1 ring-rule"
+          />
+          <figcaption className="mt-2 text-sm text-muted">
+            {photo.caption}
+          </figcaption>
+        </figure>
+      ))}
 
       {section.links && (
         <p className="mt-4 text-left text-sm text-muted">
