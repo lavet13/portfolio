@@ -89,7 +89,7 @@ function EndpointList({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             to={path}
             // "/" only on the home page itself; the others also on their sub-pages
-            // (a work's page /library/<slug>/ keeps «Библиотека» highlighted)
+            // (a work's page /library/<slug>/ keeps «Научные труды» highlighted)
             activeOptions={{ exact: path === "/" }}
             onClick={(e) => handleClick(e, path)}
             className="group relative grid grid-cols-[5.25rem_1fr] items-baseline gap-3 rounded-md px-3 py-2 no-underline"

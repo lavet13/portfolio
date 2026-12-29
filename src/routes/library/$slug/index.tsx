@@ -82,7 +82,7 @@ function WorkPage() {
         hash={work.slug} // back to this work in the list, not to the top of the page
         className="text-sm text-muted hover:text-stamp"
       >
-        ← Библиотека
+        ← Научные труды
       </Link>
       <h1 className="mt-6 max-w-3xl text-2xl font-bold tracking-tight hyphens-auto wrap-break-word sm:text-3xl">
         {work.title}

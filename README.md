@@ -79,7 +79,7 @@ yarn lint      # ESLint
 
 ```
 src/
-  routes/       страницы: index.tsx (резюме), bio/, diss/ (реферат), library/, links/, ind/
+  routes/       страницы: index.tsx (резюме), bio/, diss/ (реферат), library/, ind/
   components/   общие компоненты: шапка, навигация, тема, просмотр изображений
   content/      все тексты и данные сайта (site.ts, resume.ts, …) и referat.docx
   router.ts     настройки маршрутизатора (общие для браузера и пререндера)

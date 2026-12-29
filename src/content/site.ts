@@ -43,7 +43,7 @@ export const pages = {
     endpoint: "/",
     label: "Резюме",
     title: `${shortName} — магистр ${person.universityShort}`,
-    description: `Магистр ${person.universityShort}, группа ${person.group}. ${about.thesisSummary} Резюме, реферат, библиотека и проекты.`,
+    description: `Магистр ${person.universityShort}, группа ${person.group}. ${about.thesisSummary} Резюме, реферат, научные труды и индивидуальный раздел.`,
   },
   "/bio/": {
     endpoint: "/bio/",
@@ -59,22 +59,15 @@ export const pages = {
   },
   "/library/": {
     endpoint: "/library/",
-    label: "Библиотека",
-    title: `Библиотека — ${shortName}`,
+    label: "Научные труды",
+    title: `Научные труды — ${shortName}`,
     description:
       "Статьи по теме магистерской работы: модернизация унаследованных систем и поэтапная миграция.",
   },
-  "/links/": {
-    endpoint: "/links/",
-    label: "Ссылки",
-    title: `Ссылки — ${shortName}`,
-    description:
-      "Спецификации, документация и ресурсы по теме REST API и HTTP.",
-  },
   "/ind/": {
     endpoint: "/ind/",
-    label: "Проекты",
-    title: `Проекты — ${shortName}`,
+    label: "Индивидуальный раздел",
+    title: `Индивидуальный раздел — ${shortName}`,
     description: about.projectsDescription,
   },
 } as const;
@@ -87,7 +80,6 @@ export const pageOrder: PagePath[] = [
   "/bio/",
   "/diss/",
   "/library/",
-  "/links/",
   "/ind/",
 ];
 

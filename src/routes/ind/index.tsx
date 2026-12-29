@@ -22,46 +22,50 @@ declare global {
 
 export const Route = createFileRoute("/ind/")({
   head: () => headFor("/ind/"),
-  component: ProjectsPage,
+  component: IndividualPage,
 });
 
-function ProjectsPage() {
+function IndividualPage() {
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">
+      <h1 className="text-2xl font-bold tracking-tight hyphens-auto wrap-break-word sm:text-3xl">
         {pages["/ind/"].label}
       </h1>
-      <ul className="mt-12 max-w-3xl">
-        {projects.map((p) => (
-          <li
-            key={p.name}
-            className="grid gap-x-10 gap-y-2 border-t border-rule py-8 sm:grid-cols-[10rem_1fr]"
-          >
-            <p className="text-sm text-muted">
-              <Fill>{p.status}</Fill>
-            </p>
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight">
-                {p.href ? (
-                  <a href={p.href} className="no-underline hover:text-stamp">
-                    <Fill>{p.name}</Fill>
-                  </a>
-                ) : (
-                  <Fill>{p.name}</Fill>
-                )}
-              </h2>
-              <p className="mt-3 max-w-[60ch]">
-                <Fill>{p.what}</Fill>
-              </p>
-              <p className="mt-3 font-mono text-sm text-muted">
-                <Fill>{p.stack}</Fill>
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
+      {/* the author's hobby first: it is what the portal's template means by this section */}
       <HobbySection />
+
+      <section className="mt-16 max-w-3xl">
+        <h2 className="text-xl font-semibold">Проекты</h2>
+        <ul className="mt-6">
+          {projects.map((p) => (
+            <li
+              key={p.name}
+              className="grid gap-x-10 gap-y-2 border-t border-rule py-8 sm:grid-cols-[10rem_1fr]"
+            >
+              <p className="text-sm text-muted">
+                <Fill>{p.status}</Fill>
+              </p>
+              <div>
+                <h3 className="text-lg font-semibold tracking-tight">
+                  {p.href ? (
+                    <a href={p.href} className="no-underline hover:text-stamp">
+                      <Fill>{p.name}</Fill>
+                    </a>
+                  ) : (
+                    <Fill>{p.name}</Fill>
+                  )}
+                </h3>
+                <p className="mt-3 max-w-[60ch]">
+                  <Fill>{p.what}</Fill>
+                </p>
+                <p className="mt-3 font-mono text-sm text-muted">
+                  <Fill>{p.stack}</Fill>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <SiteMeasurements />
     </>
@@ -71,7 +75,7 @@ function ProjectsPage() {
 /** The author's hobby and the masters of past years who share it (src/content/hobby.ts). */
 function HobbySection() {
   return (
-    <section className="mt-16 max-w-3xl">
+    <section className="mt-10 max-w-3xl">
       <h2 className="text-xl font-semibold">
         <Fill>{hobby.heading}</Fill>
       </h2>
