@@ -27,35 +27,30 @@ export const person = {
 export const fullName = `${person.lastName} ${person.firstName} ${person.patronymic}`;
 const shortName = `${person.firstName} ${person.lastName}`;
 
-/** One entry per page. `endpoint` is what the nav rail shows; `label` is the human name. */
+/** One entry per page. `label` is its name in the menu. */
 export const pages = {
   "/": {
-    endpoint: "/",
     label: "Резюме",
     title: `${shortName} — магистр ${person.universityShort}`,
     description: `Магистр ${person.universityShort}, группа ${person.group}. ${about.thesisSummary} Резюме, реферат, научные труды и индивидуальный раздел.`,
   },
   "/bio/": {
-    endpoint: "/bio/",
     label: "Биография",
     title: `Биография — ${shortName}`,
     description: `Образование и опыт работы: школа, университет, магистратура ${person.universityShort} (группа ${person.group}).`,
   },
   "/diss/": {
-    endpoint: "/diss/",
     label: "Реферат",
     title: `Реферат магистерской работы — ${shortName}`,
     description: `Реферат по теме «${person.thesis}»: актуальность, цель и задачи, обзор исследований, планируемые результаты.`,
   },
   "/library/": {
-    endpoint: "/library/",
     label: "Научные труды",
     title: `Научные труды — ${shortName}`,
     description:
       "[[Статьи и публикации по теме магистерской работы — одной фразой]]",
   },
   "/ind/": {
-    endpoint: "/ind/",
     label: "Индивидуальный раздел",
     title: `Индивидуальный раздел — ${shortName}`,
     description: about.projectsDescription,
