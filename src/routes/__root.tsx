@@ -39,7 +39,7 @@ function RootComponent() {
             grid would spread its rows over that height */}
         <div
           id="content"
-          className="mx-auto grid min-h-dvh max-w-6xl content-start gap-x-16 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[13rem_1fr] md:pt-10"
+          className="mx-auto grid min-h-dvh max-w-6xl content-start gap-x-14 gap-y-8 px-5 pt-6 pb-24 md:grid-cols-[15.5rem_1fr] md:pt-10"
         >
           <aside className="min-w-0 md:sticky md:top-10 md:self-start">
             <EndpointNav />
