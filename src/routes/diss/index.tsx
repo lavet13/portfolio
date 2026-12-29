@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Fill } from "../../components/fill";
-import { headFor, pages, person } from "../../content/site";
+import { similarWorks } from "../../content/similar";
+import { fullName, headFor, pages, person } from "../../content/site";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import * as Disclosure from "../../components/disclosure";
 import { ImageViewer, type ViewedImage } from "../../components/image-viewer";
+import { MasterList } from "../../components/master-list";
 import { ReadabilityNote } from "../../components/readability-note";
 import { imageFromClick } from "../../lib/image-from-click";
 import { useSectionLinks } from "../../lib/section-links";
@@ -93,13 +95,21 @@ const placeholderSections: { id: string; title: string; hint: string }[] = [
 ];
 
 /** Built once, when the module loads: the page's sections never change while it's open. */
-const contents: Entry[] = referat
-  ? contentsOf(referat)
-  : placeholderSections.map((s) => ({
-      id: s.id,
-      title: s.title,
-      nested: false,
-    }));
+const contents: Entry[] = [
+  ...(referat
+    ? contentsOf(referat)
+    : placeholderSections.map((s) => ({
+        id: s.id,
+        title: s.title,
+        nested: false,
+      }))),
+  // not a part of the document: the page adds this section after it
+  {
+    id: "similar-works",
+    title: "Похожие работы магистров прошлых лет",
+    nested: false,
+  },
+];
 
 function AbstractPage() {
   const followLink = useSectionLinks(); // the contents list, the headings, "[3]"
@@ -120,6 +130,19 @@ function AbstractPage() {
       <p className="mt-6 text-lg">
         <Fill>{person.thesis}</Fill>
       </p>
+      <div className="mt-4 text-sm text-muted">
+        <p>
+          <strong className="font-semibold text-ink">Выполнил:</strong>{" "}
+          <Fill>{fullName}</Fill>, магистрант {person.universityShort}, группа{" "}
+          <Fill>{person.group}</Fill>
+        </p>
+        <p>
+          <strong className="font-semibold text-ink">
+            Научный руководитель:
+          </strong>{" "}
+          <Fill>{person.supervisor}</Fill>
+        </p>
+      </div>
       {readability && <ReadabilityNote value={readability} />}
       {/* xl+: the document and a sticky contents column beside it; below xl: contents on top */}
       <div
@@ -134,6 +157,14 @@ function AbstractPage() {
         />
         <div className="xl:col-start-1 xl:row-start-1">
           {referat ? <Referat html={referat} /> : <Placeholder />}
+          <section>
+            <h2 id="similar-works">
+              <a href="./diss/#similar-works">
+                Похожие работы магистров прошлых лет
+              </a>
+            </h2>
+            <MasterList masters={similarWorks} />
+          </section>
         </div>
         <ImageViewer image={viewed} onClose={() => setViewed(null)} />
       </div>

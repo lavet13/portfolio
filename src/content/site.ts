@@ -14,14 +14,16 @@ export const person = {
   group: "БИм-25",
   university: "Донецкий национальный технический университет",
   universityShort: "ДонНТУ",
-  faculty: "Факультет информационных систем и технологий",
-  department: "Кафедра экономической кибернетики",
+  faculty: "информационных систем и технологий",
+  department: "экономической кибернетики",
   specialty: "Бизнес-информатика",
   specialtyCode: "38.04.05",
   profile: "ИТ-инновации в бизнесе",
   supervisor: "доц. каф. ЭК, к. т. н., Харитонов Юрий Евгеньевич",
   thesis:
     "Модернизация информационной системы службы доставки путём поэтапной миграции на REST API",
+  /** «Период обучения» in the header */
+  period: "2025–2027",
   github: "https://github.com/lavet13",
 };
 
@@ -40,14 +42,9 @@ const shortName = `${person.firstName} ${person.lastName}`;
 /** One entry per page. `label` is its name in the menu. */
 export const pages = {
   "/": {
-    label: "Резюме",
+    label: "О себе",
     title: `${shortName} — магистр ${person.universityShort}`,
     description: `Магистр ${person.universityShort}, группа ${person.group}. ${about.thesisSummary} Резюме, реферат, научные труды и индивидуальный раздел.`,
-  },
-  "/bio/": {
-    label: "Биография",
-    title: `Биография — ${shortName}`,
-    description: `Образование и опыт работы: школа, университет, магистратура ${person.universityShort} (группа ${person.group}).`,
   },
   "/diss/": {
     label: "Реферат",
@@ -72,7 +69,6 @@ export type PagePath = keyof typeof pages;
 /** The pages top to bottom, as the nav lists them. Page transitions read it too (router.ts). */
 export const pageOrder: PagePath[] = [
   "/",
-  "/bio/",
   "/diss/",
   "/library/",
   "/ind/",

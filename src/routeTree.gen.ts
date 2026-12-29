@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BioIndexRouteImport } from './routes/bio/index'
 import { Route as DissIndexRouteImport } from './routes/diss/index'
 import { Route as IndIndexRouteImport } from './routes/ind/index'
 import { Route as LibraryIndexRouteImport } from './routes/library/index'
@@ -19,11 +18,6 @@ import { Route as LibrarySlugIndexRouteImport } from './routes/library/$slug/ind
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BioIndexRoute = BioIndexRouteImport.update({
-  id: '/bio/',
-  path: '/bio/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DissIndexRoute = DissIndexRouteImport.update({
@@ -49,7 +43,6 @@ const LibrarySlugIndexRoute = LibrarySlugIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/bio/': typeof BioIndexRoute
   '/diss/': typeof DissIndexRoute
   '/ind/': typeof IndIndexRoute
   '/library/': typeof LibraryIndexRoute
@@ -57,7 +50,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/bio': typeof BioIndexRoute
   '/diss': typeof DissIndexRoute
   '/ind': typeof IndIndexRoute
   '/library': typeof LibraryIndexRoute
@@ -66,7 +58,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/bio/': typeof BioIndexRoute
   '/diss/': typeof DissIndexRoute
   '/ind/': typeof IndIndexRoute
   '/library/': typeof LibraryIndexRoute
@@ -74,23 +65,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    '/' | '/bio/' | '/diss/' | '/ind/' | '/library/' | '/library/$slug/'
+  fullPaths: '/' | '/diss/' | '/ind/' | '/library/' | '/library/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/bio' | '/diss' | '/ind' | '/library' | '/library/$slug'
-  id:
-    | '__root__'
-    | '/'
-    | '/bio/'
-    | '/diss/'
-    | '/ind/'
-    | '/library/'
-    | '/library/$slug/'
+  to: '/' | '/diss' | '/ind' | '/library' | '/library/$slug'
+  id: '__root__' | '/' | '/diss/' | '/ind/' | '/library/' | '/library/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BioIndexRoute: typeof BioIndexRoute
   DissIndexRoute: typeof DissIndexRoute
   IndIndexRoute: typeof IndIndexRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
@@ -104,13 +86,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/bio/': {
-      id: '/bio/'
-      path: '/bio'
-      fullPath: '/bio/'
-      preLoaderRoute: typeof BioIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diss/': {
@@ -146,7 +121,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BioIndexRoute: BioIndexRoute,
   DissIndexRoute: DissIndexRoute,
   IndIndexRoute: IndIndexRoute,
   LibraryIndexRoute: LibraryIndexRoute,
