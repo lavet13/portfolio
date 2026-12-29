@@ -170,6 +170,53 @@ function withLinks(html: string): string {
 }
 
 /**
+ * Links every citation in the text to its source, and every source back to its first citation:
+ * "[3]"     -> [<a href="./diss/#source-3" id="cite-3">3</a>]
+ * "[27–29]" -> both numbers become links
+ * Only for a document with a source list (<ol class="sources">); the others stay as they are.
+ */
+function withCitations(html: string, page: string): string {
+  const listStart = html.indexOf('<ol class="sources">');
+  if (listStart === -1) return html;
+  const list = html.slice(listStart);
+  const total = (list.match(/<li>/g) ?? []).length;
+  /** source number → the id of its first citation; 28 of "[27–29]" goes back to 27's link */
+  const cited = new Map<string, string>();
+
+  const text = html.slice(0, listStart).replace(
+    // a whole link or a tag goes first, so a "[3]" inside them (an alt text) is never touched
+    /<a\b[\s\S]*?<\/a>|<[^>]+>|\[\d+(?:\s*[,;–-]\s*\d+)*\]/g,
+    (match) => {
+      if (match.startsWith("<")) return match;
+      const linked = match.replace(/\d+/g, (n) => {
+        if (Number(n) < 1 || Number(n) > total) return n; // no such source: leave the text alone
+        // only the first citation gets the id: ids are unique on a page
+        const id = cited.has(n) ? "" : ` id="cite-${n}"`;
+        if (id) cited.set(n, `cite-${n}`);
+        return `<a href="./${page}#source-${n}"${id} aria-label="Источник ${n}">${n}</a>`;
+      });
+      for (const [, from, to] of match.matchAll(/(\d+)\s*[–-]\s*(\d+)/g)) {
+        const target = cited.get(from);
+        for (let n = Number(from) + 1; target && n < Number(to); n += 1)
+          if (!cited.has(String(n))) cited.set(String(n), target);
+      }
+      return linked;
+    },
+  );
+
+  let n = 0;
+  const sources = list.replace(/<li>([\s\S]*?)<\/li>/g, (_match, inner: string) => {
+    n += 1;
+    const target = cited.get(String(n));
+    const back = target
+      ? ` <a href="./${page}#${target}" aria-label="Вернуться к тексту">↑</a>`
+      : "";
+    return `<li id="source-${n}">${inner}${back}</li>`;
+  });
+  return text + sources;
+}
+
+/**
  * INPUT: <h2>ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ</h2>
  * GREEDY (.*) : group2="ВВЕДЕНИЕ</h2><p>Текст</p><h2>ВЫВОДЫ" <- ONE match, swallowing both headings
  * LAZY   (.*?): group2="ВВЕДЕНИЕ", group2="ВЫВОДЫ"           <- two matches, one per heading
@@ -326,7 +373,7 @@ export async function convertDocx({
     .replace(/<li>\d+\.\s*/g, "<li>");
 
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, withLinks(html));
+  await writeFile(output, withCitations(withLinks(html), page));
 
   // mammoth reports what it couldn't map (unknown styles, unsupported elements)
   for (const m of messages) console.warn(`${input}: ${m.type}: ${m.message}`);
