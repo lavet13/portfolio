@@ -19,7 +19,9 @@ function LibraryPage() {
         {pages["/library/"].label}
       </h1>
       <section className="mt-12">
-        <h2 className="text-xl font-semibold">Собственные публикации</h2>
+        <h2 className="text-xl font-semibold">
+          Собственные научные публикации и доклады
+        </h2>
         <WorkList works={works.filter((w) => w.kind === "article")} />
       </section>
       <section className="mt-16">
@@ -28,18 +30,18 @@ function LibraryPage() {
       </section>
       <section className="mt-16">
         <h2 className="text-xl font-semibold">
-          Публикации научного руководителя
+          Научные публикации руководителя
         </h2>
         <WorkList works={works.filter((w) => w.kind === "supervisor")} />
       </section>
       <section className="mt-16">
-        <h2 className="text-xl font-semibold">Статьи по теме работы</h2>
+        <h2 className="text-xl font-semibold">Публикации по теме ВКР</h2>
         {/* those with a full-text copy here first, then the ones still only described */}
         {topic.length > 0 && <WorkList works={topic} />}
         {libraryEntries.length > 0 && <EntryList entries={libraryEntries} />}
       </section>
       <section className="mt-16">
-        <h2 className="text-xl font-semibold">Переводы статей</h2>
+        <h2 className="text-xl font-semibold">Переводы научных статей</h2>
         <WorkList works={works.filter((w) => w.kind === "translation")} />
       </section>
     </>
@@ -84,7 +86,12 @@ function WorkList({ works }: { works: Work[] }) {
           <p className="mt-1 text-sm text-muted">{w.source}</p>
           {w.note && <p className="text-sm text-muted">{w.note}</p>}
           <OriginalLink work={w} />
-          {w.annotation && <p className="mt-2 text-sm">{w.annotation}</p>}
+          {w.annotation && (
+            <p className="mt-2 text-sm">
+              <strong className="font-semibold">Аннотация:</strong>{" "}
+              {w.annotation}
+            </p>
+          )}
         </li>
       ))}
     </ol>
@@ -116,6 +123,7 @@ function EntryList({
           </p>
           {e.annotation && (
             <p className="mt-2 text-sm">
+              <strong className="font-semibold">Аннотация:</strong>{" "}
               <Fill>{e.annotation}</Fill>
             </p>
           )}

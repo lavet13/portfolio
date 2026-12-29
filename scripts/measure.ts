@@ -1,8 +1,7 @@
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  builtOn,
   measuredRows,
   status,
   type Measurements,
@@ -10,10 +9,7 @@ import {
 
 /**
  * Measures the built site against the оценочный лист (sizes of the site, photos and video;
- * the реферат's characters and sources) and publishes the numbers:
- *   - dist/measurements.json, which the /ind/ page fetches after a client-side navigation;
- *   - the prerendered dist/ind/index.html: the table's cells filled in (readable without JS)
- *     and window.__MEASUREMENTS__ set, so the page shows the numbers on its first render.
+ * the реферат's characters and sources) and prints them at the end of the build.
  * Runs after prerender.mjs, when dist/ is complete.
  *
  * Usage: node scripts/measure.ts
@@ -69,10 +65,8 @@ async function referatCounts(): Promise<{ chars: number; sources: number }> {
 const videos = await filesIn(DIST, /\.(mp4|webm)$/i);
 const referat = await referatCounts();
 
-// measurements.json first, so the total includes it
 const measurements: Measurements = {
-  builtAt: new Date().toISOString(),
-  totalKB: 0,
+  totalKB: (await bytesIn(DIST)) / 1024,
   photoKB: {
     "360x480": await kbOf(join(DIST, "photo_360x480.jpg")),
     "180x240": await kbOf(join(DIST, "photo_180x240.jpg")),
@@ -87,34 +81,6 @@ const measurements: Measurements = {
   referatChars: referat.chars,
   referatSources: referat.sources,
 };
-await writeFile(join(DIST, "measurements.json"), JSON.stringify(measurements));
-measurements.totalKB = (await bytesIn(DIST)) / 1024;
-await writeFile(join(DIST, "measurements.json"), JSON.stringify(measurements));
-
-// the prerendered /ind/ page: fill the cells the component rendered as "—"
-const page = join(DIST, "ind", "index.html");
-let html = await readFile(page, "utf8");
-const cells: [string, string][] = [["built-on", builtOn(measurements)]];
-for (const row of measuredRows) {
-  cells.push(
-    [row.key, row.value(measurements)],
-    [`${row.key}-ok`, status(row.ok(measurements))],
-  );
-}
-for (const [attr, text] of cells) {
-  // <td data-measure="total">—</td> → <td data-measure="total">948,0 КБ</td>
-  html = html.replace(
-    new RegExp(`(data-measure="${attr}"[^>]*>)[^<]*`),
-    (_, open: string) => open + text,
-  );
-}
-html = html.replace(
-  "</head>",
-  // < escaped so a "</script>" inside a value could never end the script early
-  () =>
-    `<script>window.__MEASUREMENTS__=${JSON.stringify(measurements).replace(/</g, "\\u003c")}</script></head>`,
-);
-await writeFile(page, html);
 
 for (const row of measuredRows) {
   console.log(

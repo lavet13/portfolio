@@ -1,12 +1,9 @@
 /**
  * What scripts/measure.ts measures in the built site (dist/), and the rows that compare it with
- * the оценочный лист of the masters portal. Shared by the script, which writes the numbers into
- * dist/measurements.json and into the prerendered /ind/ page, and by the page itself.
+ * the оценочный лист of the masters portal.
  * Plain data and functions only: Node runs the script with this file as is (no bundler).
  */
 export type Measurements = {
-  /** When the build ran, ISO 8601 */
-  builtAt: string;
   /** Everything in dist/, in KB */
   totalKB: number;
   /** Each photo file in KB, or null when the site has no photo */
@@ -25,7 +22,6 @@ export type Measurements = {
 
 /** One row of the table: a parameter, its limit for the top mark, the measured value. */
 export type MeasuredRow = {
-  /** Also the data-measure attribute the script fills in the prerendered page */
   key: string;
   label: string;
   limit: string;
@@ -85,11 +81,3 @@ export const measuredRows: MeasuredRow[] = [
 
 /** "в норме" or "не в норме", the status column's text. */
 export const status = (ok: boolean) => (ok ? "в норме" : "не в норме");
-
-/** The build's date and time as the page shows them, e.g. "23.12.2026, 14:05 МСК". */
-export const builtOn = (m: Measurements) =>
-  `${new Date(m.builtAt).toLocaleString("ru-RU", {
-    dateStyle: "short",
-    timeStyle: "short", // hours and minutes, no seconds
-    timeZone: "Europe/Moscow", // the build server's own clock is in UTC
-  })} МСК`;

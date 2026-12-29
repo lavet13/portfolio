@@ -2,6 +2,7 @@ import { HeadContent, Outlet, createRootRoute } from "@tanstack/react-router";
 import { EndpointNav } from "../components/endpoint-nav";
 import { RequestLine } from "../components/request-line";
 import { ThemeToggle } from "../components/theme-toggle";
+import { resume } from "../content/resume";
 import { headFor, person } from "../content/site";
 import { GoUp } from "../components/go-up";
 import { PersonHeader } from "../components/person-header";
@@ -13,6 +14,7 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const email = resume.contacts.find((c) => c.href?.startsWith("mailto:"));
   return (
     <>
       <HeadContent />
@@ -45,7 +47,9 @@ function RootComponent() {
             <EndpointNav />
           </aside>
 
-          <main className="min-w-0">
+          {/* text-align and hyphens are inherited: set once here, they reach every paragraph of
+              every page (hyphens keep the gaps between the words even). Headings: index.css */}
+          <main className="min-w-0 text-justify hyphens-auto">
             <RequestLine />
             {/* view-transition-name gives the page its own cross-fade (see index.css) */}
             <div className="mt-10 [view-transition-name:page]">
@@ -55,9 +59,15 @@ function RootComponent() {
         </div>
 
         <footer className="mx-auto max-w-6xl border-t border-rule px-5 py-8 text-sm text-muted">
-          <a href={person.github} className="hover:text-ink">
-            {person.github.replace(/^https?:\/\//, "")}
-          </a>
+          {person.university}
+          {email?.href && (
+            <>
+              {" · "}
+              <a href={email.href} className="hover:text-ink">
+                {email.value}
+              </a>
+            </>
+          )}
         </footer>
       </div>
     </>

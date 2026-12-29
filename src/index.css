@@ -159,6 +159,12 @@
     background: color-mix(in oklab, var(--stamp) 25%, transparent);
   }
 
+  /* <main> justifies its text (__root.tsx); a heading of two or three words per line would
+     only get wide gaps, and table cells are too narrow for it */
+  :is(h1, h2, h3, h4, td, th) {
+    text-align: left;
+  }
+
   /* the focus ring appears only for keyboard focus, not for mouse clicks */
   :focus-visible {
     outline: 2px solid var(--stamp);

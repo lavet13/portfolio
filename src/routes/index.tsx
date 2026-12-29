@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Fill } from "../components/fill";
-import { headFor, person } from "../content/site";
+import { fullName, headFor, person } from "../content/site";
 import { about } from "../content/about";
+import { biography } from "../content/biography";
+import { education } from "../content/education";
+import { experience } from "../content/experience";
 import { resume } from "../content/resume";
 import type { ReactNode } from "react";
 
@@ -13,23 +16,13 @@ export const Route = createFileRoute("/")({
 function ResumePage() {
   return (
     <>
-      {/* photo, faculty, department, topic and supervisor are in the header on every page */}
-      <h1 className="text-[clamp(3.25rem,11vw,8.5rem)] leading-[0.86] font-extrabold tracking-[-0.045em]">
-        <span className="block">
-          <Fill>{person.firstName}</Fill>
-        </span>
-        <span className="block">
-          <Fill>{person.lastName}</Fill>
-        </span>
-      </h1>
+      <h1 className="text-3xl font-bold tracking-tight">Резюме</h1>
 
-      <p className="mt-8 max-w-[46ch] text-lg text-muted">
-        Магистрант {person.universityShort}, группа <Fill>{person.group}</Fill>.{" "}
-        <Fill>{about.intro}</Fill>
-      </p>
-
-      <Section title="Видеовизитка">
-        <IntroVideo />
+      <Section title="Краткое резюме">
+        <p>
+          <Fill>{fullName}</Fill>, магистрант {person.universityShort}, группа{" "}
+          <Fill>{person.group}</Fill>. <Fill>{about.intro}</Fill>
+        </p>
       </Section>
 
       {resume.general && (
@@ -38,21 +31,31 @@ function ResumePage() {
         </Section>
       )}
 
-      <Section title="Навыки">
+      <Section title="Образование">
+        <Timeline items={education} />
+      </Section>
+
+      <Section title="Профессиональные навыки">
         <Rows rows={resume.skills.map((skill) => [skill.group, skill.items])} />
       </Section>
 
-      <Section title="Владение языками">
-        <Rows rows={resume.languages.map((lang) => [lang.name, lang.level])} />
+      <Section title="Опыт работы">
+        <Timeline items={experience} />
       </Section>
 
-      <Section title="Карьерные планы">
-        <p className="max-w-[60ch]">
-          <Fill>{resume.careerPlans}</Fill>
-        </p>
+      <Section title="О себе">
+        {[...biography, resume.careerPlans].map((paragraph) => (
+          <p key={paragraph} className="mt-4 indent-[1.25cm] first:mt-0">
+            <Fill>{paragraph}</Fill>
+          </p>
+        ))}
       </Section>
 
-      <Section title="Контакты">
+      <Section title="Видеовизитка">
+        <IntroVideo />
+      </Section>
+
+      <Section title="Контактная информация">
         <Rows
           rows={resume.contacts.map((contact) => [
             contact.label,
@@ -96,7 +99,7 @@ function IntroVideo() {
   );
 }
 
-/** One résumé section: a heading and its content, spaced like the sections of /bio/. */
+/** One résumé section: a heading and its content, spaced alike. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-16 max-w-3xl">
@@ -107,7 +110,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Label/value rows, a ruled line between them like the /bio/ timeline: the label above the
+ * Label/value rows, a ruled line between them like the Timeline below: the label above the
  * value on phones, beside it from sm up. A string value may hold [[placeholders]]; any other
  * node (a link) is shown as is.
  */
@@ -126,5 +129,37 @@ function Rows({ rows }: { rows: [label: string, value: ReactNode][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+type TimelineItem = {
+  years: string;
+  place: string;
+  note: string;
+};
+
+/** «Образование» and «Опыт работы»: the years on the left, the place and a note beside them. */
+function Timeline({ items }: { items: TimelineItem[] }) {
+  return (
+    <ol>
+      {items.map((item) => (
+        <li
+          key={item.place}
+          className="grid gap-x-10 gap-y-1 border-t border-rule py-6 sm:grid-cols-[10rem_1fr]"
+        >
+          <p className="font-mono text-sm text-muted">
+            <Fill>{item.years}</Fill>
+          </p>
+          <div>
+            <h3 className="text-lg font-semibold">
+              <Fill>{item.place}</Fill>
+            </h3>
+            <p className="mt-1 text-muted">
+              <Fill>{item.note}</Fill>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

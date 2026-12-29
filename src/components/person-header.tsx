@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Fill } from "./fill";
 import { fullName, person } from "../content/site";
 
@@ -8,7 +9,7 @@ const departmentUrl = "https://kek.fist.donntu.ru/";
 /**
  * Who this site belongs to, repeated at the top of every page as the masters portal asks:
  * photo, full name, faculty and department (links to their sites), направление (code and
- * name), профиль, the thesis topic and the supervisor. The video stays on the home page only.
+ * name), профиль, the supervisor, the thesis topic, the years of study and the group. The video stays on the home page only.
  */
 export function PersonHeader() {
   return (
@@ -36,31 +37,44 @@ export function PersonHeader() {
         <p className="text-lg leading-tight font-semibold">
           <Fill>{fullName}</Fill>
         </p>
-        <p>
+        <Fact label="Факультет">
           <a href={facultyUrl} className="text-stamp hover:underline">
             <Fill>{person.faculty}</Fill>
           </a>
-        </p>
-        <p>
+        </Fact>
+        <Fact label="Кафедра">
           <a href={departmentUrl} className="text-stamp hover:underline">
             <Fill>{person.department}</Fill>
           </a>
-        </p>
-        <p className="text-muted">
-          Направление: <Fill>{person.specialtyCode}</Fill> «
-          <Fill>{person.specialty}</Fill>»
-        </p>
-        <p className="text-muted">
-          Профиль: «<Fill>{person.profile}</Fill>»
-        </p>
-        <p className="text-muted">
-          Тема выпускной квалификационной работы магистра: «
-          <Fill>{person.thesis}</Fill>»
-        </p>
-        <p className="text-muted">
-          Руководитель ВКР: <Fill>{person.supervisor}</Fill>
-        </p>
+        </Fact>
+        <Fact label="Направление">
+          <Fill>{person.specialtyCode}</Fill> «<Fill>{person.specialty}</Fill>»
+        </Fact>
+        <Fact label="Профиль">
+          «<Fill>{person.profile}</Fill>»
+        </Fact>
+        <Fact label="Руководитель ВКР">
+          <Fill>{person.supervisor}</Fill>
+        </Fact>
+        <Fact label="Тема магистерской диссертации">
+          «<Fill>{person.thesis}</Fill>»
+        </Fact>
+        <Fact label="Период обучения">
+          <Fill>{person.period}</Fill>
+        </Fact>
+        <Fact label="Группа">
+          <Fill>{person.group}</Fill>
+        </Fact>
       </div>
     </div>
+  );
+}
+
+/** One line of the header: a bold label and its value. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className="text-muted">
+      <strong className="font-semibold text-ink">{label}:</strong> {children}
+    </p>
   );
 }
