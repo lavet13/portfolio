@@ -25,10 +25,6 @@ function LibraryPage() {
         <WorkList works={works.filter((w) => w.kind === "article")} />
       </section>
       <section className="mt-16">
-        <h2 className="text-xl font-semibold">Отчёты о практике и НИР</h2>
-        <WorkList works={works.filter((w) => w.kind === "report")} />
-      </section>
-      <section className="mt-16">
         <h2 className="text-xl font-semibold">
           Научные публикации руководителя
         </h2>
