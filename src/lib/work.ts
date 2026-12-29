@@ -7,12 +7,12 @@ export type Work = {
   /** The page's address: /library/<slug>/. Latin letters, digits and "-" */
   slug: string;
   /**
-   * Where /library/ lists it: «Собственные публикации» (article), «Отчёты о практике и НИР»
-   * (report), «Публикации научного руководителя» (supervisor), «Статьи по теме работы»
-   * (topic: an article by other authors, hosted as a full-text copy), «Переводы статей»
-   * (translation: a Russian translation of an English article)
+   * Where /library/ lists it: «Собственные научные публикации и доклады» (article), «Научные
+   * публикации руководителя» (supervisor), «Публикации по теме ВКР» (topic: an article by
+   * other authors, hosted as a full-text copy), «Переводы научных статей» (translation: a
+   * Russian translation of an English article)
    */
-  kind: "article" | "report" | "supervisor" | "topic" | "translation";
+  kind: "article" | "supervisor" | "topic" | "translation";
   authors: string;
   title: string;
   /** Where it was published or submitted, described per ГОСТ (a translation: the original's) */
@@ -22,8 +22,6 @@ export type Work = {
    * ("… — EDN RZYZBG."): the eLIBRARY address is made from it, see originalUrl below.
    */
   href?: string;
-  /** A report: the EDN code of an article published on the same topic, e.g. "EJXEYG" */
-  articleEdn?: string;
   /** One more line under the source, e.g. «Перевод с английского: Фамилия И. О.» */
   note?: string;
   annotation?: string;
@@ -40,15 +38,10 @@ export type Work = {
 /**
  * The address of the original: the work's own `href`, or its eLIBRARY record, whose address
  * is the EDN code itself: "EDN RZYZBG" -> https://elibrary.ru/rzyzbg.
- * undefined for a work with neither (a report, an unpublished article).
+ * undefined for a work with neither (an unpublished article).
  */
 export function originalUrl(work: Work): string | undefined {
   if (work.href) return work.href;
   const edn = work.source.match(/EDN ([A-Z]{6})/)?.[1];
-  return edn && elibraryUrl(edn);
-}
-
-/** The eLIBRARY record of an EDN code: "EJXEYG" -> https://elibrary.ru/ejxeyg */
-export function elibraryUrl(edn: string): string {
-  return `https://elibrary.ru/${edn.toLowerCase()}`;
+  return edn && `https://elibrary.ru/${edn.toLowerCase()}`;
 }
