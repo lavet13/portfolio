@@ -169,21 +169,52 @@ function withLinks(html: string): string {
   );
 }
 
+/** «Список литературы», «Список использованных источников»… after withHeadingIds */
+const SOURCES_HEADING =
+  /<h[2-6] id="список-(?:использованн|литератур|источник)[^"]*">.*?<\/h[2-6]>/;
+
+/**
+ * Some documents number their sources through the "List Paragraph" style, which the styleMap
+ * turns into plain paragraphs, without the numbers. The paragraphs right after the heading
+ * become a numbered list again, so "[2]" in the text has a 2 to point at.
+ */
+function withNumberedSources(html: string): string {
+  const heading = SOURCES_HEADING.exec(html);
+  if (!heading) return html;
+  const start = heading.index + heading[0].length;
+  const run = /^(?:<p>(?:(?!<\/p>|<img)[\s\S])+<\/p>)+/.exec(html.slice(start));
+  if (!run) return html; // already a list
+  const items = run[0].replace(/<p>/g, "<li>").replace(/<\/p>/g, "</li>");
+  return `${html.slice(0, start)}<ol>${items}</ol>${html.slice(start + run[0].length)}`;
+}
+
+/** Where the numbered source list begins and ends, or null when the document has none. */
+function findSourceList(html: string): { start: number; end: number } | null {
+  let start = html.indexOf('<ol class="sources">'); // Word's own Bibliography style
+  if (start === -1) {
+    const heading = SOURCES_HEADING.exec(html);
+    if (!heading) return null;
+    start = heading.index + heading[0].length;
+    if (!html.startsWith("<ol>", start)) return null;
+  }
+  return { start, end: html.indexOf("</ol>", start) + "</ol>".length };
+}
+
 /**
  * Links every citation in the text to its source, and every source back to its first citation:
  * "[3]"     -> [<a href="./diss/#source-3" id="cite-3">3</a>]
  * "[27–29]" -> both numbers become links
- * Only for a document with a source list (<ol class="sources">); the others stay as they are.
+ * Only for a document with a source list; the others stay as they are.
  */
 function withCitations(html: string, page: string): string {
-  const listStart = html.indexOf('<ol class="sources">');
-  if (listStart === -1) return html;
-  const list = html.slice(listStart);
+  const found = findSourceList(html);
+  if (!found) return html;
+  const list = html.slice(found.start, found.end);
   const total = (list.match(/<li>/g) ?? []).length;
   /** source number → the id of its first citation; 28 of "[27–29]" goes back to 27's link */
   const cited = new Map<string, string>();
 
-  const text = html.slice(0, listStart).replace(
+  const text = html.slice(0, found.start).replace(
     // a whole link or a tag goes first, so a "[3]" inside them (an alt text) is never touched
     /<a\b[\s\S]*?<\/a>|<[^>]+>|\[\d+(?:\s*[,;–-]\s*\d+)*\]/g,
     (match) => {
@@ -213,7 +244,7 @@ function withCitations(html: string, page: string): string {
       : "";
     return `<li id="source-${n}">${inner}${back}</li>`;
   });
-  return text + sources;
+  return text + sources + html.slice(found.end); // the end: an appendix, if there is one
 }
 
 /**
@@ -373,7 +404,7 @@ export async function convertDocx({
     .replace(/<li>\d+\.\s*/g, "<li>");
 
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, withCitations(withLinks(html), page));
+  await writeFile(output, withCitations(withNumberedSources(withLinks(html)), page));
 
   // mammoth reports what it couldn't map (unknown styles, unsupported elements)
   for (const m of messages) console.warn(`${input}: ${m.type}: ${m.message}`);

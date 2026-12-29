@@ -8,6 +8,7 @@ import {
 } from "../../../components/image-viewer";
 import { OriginalLink } from "../../../components/original-link";
 import { imageFromClick } from "../../../lib/image-from-click";
+import { useSectionLinks } from "../../../lib/section-links";
 import { useState } from "react";
 
 export const Route = createFileRoute("/library/$slug/")({
@@ -73,6 +74,7 @@ async function loadText(slug: string): Promise<string> {
 function WorkPage() {
   const { work, html } = Route.useLoaderData();
   const [viewed, setViewed] = useState<ViewedImage | null>(null);
+  const followLink = useSectionLinks(); // the headings, "[3]" and its source
   return (
     <>
       <Link
@@ -93,6 +95,7 @@ function WorkPage() {
         onClick={(e) => {
           const image = imageFromClick(e.target);
           if (image) setViewed(image);
+          else followLink(e);
         }}
         dangerouslySetInnerHTML={{ __html: html }}
       />
