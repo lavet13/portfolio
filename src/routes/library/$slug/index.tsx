@@ -84,7 +84,7 @@ function WorkPage() {
       >
         ← Научные труды
       </Link>
-      <h1 className="mt-6 max-w-3xl text-2xl font-bold tracking-tight hyphens-auto wrap-break-word sm:text-3xl">
+      <h1 className="mt-6 max-w-3xl text-2xl font-bold tracking-tight wrap-break-word sm:text-3xl">
         {work.title}
       </h1>
       <WorkFacts work={work} />
