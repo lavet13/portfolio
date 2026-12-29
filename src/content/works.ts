@@ -90,6 +90,7 @@ export const works: Work[] = [
     source:
       "Отчёт по производственной практике (научно-исследовательская работа) / руководитель Л. А. Головань. — Донецк : ДонНТУ, 2025.",
     href: "https://github.com/lavet13/portfolio/raw/main/src/content/works/nir-2025.docx",
+    articleEdn: "EJXEYG",
     docx: "nir-2025.docx",
     from: "ВВЕДЕНИЕ",
   },
