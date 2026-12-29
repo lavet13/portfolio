@@ -27,10 +27,11 @@ export const hobby: Hobby = {
       photos: [
         {
           src: "./hobby/desktop.webp",
-          width: 720,
-          height: 405,
-          alt: "Рабочий стол: обои CachyOS и строка состояния с номерами рабочих столов вверху",
-          caption: "Мой рабочий стол: CachyOS и sway",
+          width: 1920,
+          height: 1080,
+          alt: "Рабочий стол: слева терминал, справа редактор Neovim, вверху строка состояния",
+          caption:
+            "Рабочий стол в sway: слева терминал WezTerm, справа Neovim. Окна встали рядом сами",
         },
       ],
       colors: [
